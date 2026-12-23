@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SST Pro - Gestão de Tarefas em Segurança do Trabalho</title>
+  <title>Gestão de tarefas pessoal e profissional</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonte Inter -->
@@ -37,7 +37,6 @@
       background-color: #f1f5f9;
       color: #0f172a;
     }
-    /* Scrollbar discreta */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -70,24 +69,24 @@
     <!-- Barra Lateral (Sidebar) -->
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-sst-dark text-white transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out flex flex-col shadow-xl">
       <!-- Logo / Cabeçalho -->
-      <div class="p-5 border-b border-white/10 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shadow-inner">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shadow-inner shrink-0">
             <i data-lucide="shield-check" class="w-6 h-6 text-emerald-300"></i>
           </div>
-          <div>
-            <h1 class="font-bold text-lg leading-tight tracking-tight">SST Pro</h1>
-            <p class="text-xs text-blue-200">Gestão de Consultoria</p>
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm leading-tight tracking-tight">Gestão de tarefas</h1>
+            <p class="text-[11px] text-blue-200 leading-tight">Pessoal e Profissional</p>
           </div>
         </div>
-        <button class="md:hidden p-1.5 rounded-lg hover:bg-white/10" onclick="toggleSidebar(false)" aria-label="Fechar menu">
+        <button class="md:hidden p-1.5 rounded-lg hover:bg-white/10 shrink-0" onclick="toggleSidebar(false)" aria-label="Fechar menu">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <!-- Menu de Navegação -->
       <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
-        <p class="px-4 pt-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-blue-300/70">Consultoria SST</p>
+        <p class="px-4 pt-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-blue-300/70">Profissional (SST)</p>
         <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-white/15 text-white">
           <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
           <span>Dashboard</span>
@@ -99,6 +98,10 @@
         <button data-tab="tarefas" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
           <i data-lucide="kanban-square" class="w-5 h-5"></i>
           <span>Tarefas & Kanban</span>
+        </button>
+        <button data-tab="calendario" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          <span>Calendário</span>
         </button>
         <button data-tab="inspecoes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
           <i data-lucide="clipboard-check" class="w-5 h-5"></i>
@@ -115,20 +118,31 @@
 
         <div class="pt-4 mt-3 border-t border-white/10">
           <p class="px-4 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-300/80">Módulo Pessoal</p>
-          <button data-tab="pessoal" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100 hover:bg-white/10 hover:text-white">
+          <button data-tab="pessoal" class="nav-btn nav-btn-pessoal w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100 hover:bg-white/10 hover:text-white">
             <i data-lucide="user-check" class="w-5 h-5 text-emerald-300"></i>
             <span>Meu Controle Pessoal</span>
           </button>
         </div>
       </nav>
 
-      <!-- Status de Sincronização -->
-      <div class="p-4 border-t border-white/10">
+      <!-- Backup & Status de Sincronização -->
+      <div class="p-4 border-t border-white/10 space-y-2.5">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportBackup()" title="Baixar cópia de segurança (.json)" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-blue-100 transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Backup</span>
+          </button>
+          <label title="Restaurar cópia de segurança (.json)" class="cursor-pointer flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-blue-100 transition-colors">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Importar</span>
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+          </label>
+        </div>
         <div class="bg-sst-darker/80 rounded-xl p-3 flex items-center gap-2.5 text-xs">
           <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
           <div class="flex-1 min-w-0">
             <p id="sync-text" class="font-medium text-blue-100 truncate">Conectando...</p>
-            <p class="text-[10px] text-blue-300/80">Salvo automaticamente</p>
+            <p id="sync-sub" class="text-[10px] text-blue-300/80">Salvo automaticamente</p>
           </div>
         </div>
       </div>
@@ -144,7 +158,7 @@
           </button>
           <div>
             <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-800">Dashboard</h2>
-            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Visão geral das operações de Segurança do Trabalho</p>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Visão geral das tarefas pessoais e profissionais</p>
           </div>
         </div>
 
@@ -162,7 +176,6 @@
 
         <!-- ================= VIEW: DASHBOARD ================= -->
         <section id="view-dashboard" class="tab-view space-y-6">
-          <!-- KPIs -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between mb-2">
@@ -209,9 +222,7 @@
             </div>
           </div>
 
-          <!-- Gráficos e Projetos em Destaque -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Distribuição por Tipo -->
             <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between mb-5">
                 <div>
@@ -219,12 +230,9 @@
                   <p class="text-xs text-slate-500">Distribuição entre documentos, treinamentos, eSocial e visitas</p>
                 </div>
               </div>
-              <div id="chart-tipos" class="space-y-4">
-                <!-- Preenchido via JS -->
-              </div>
+              <div id="chart-tipos" class="space-y-4"></div>
             </div>
 
-            <!-- Projetos em Destaque -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
               <div class="flex items-center justify-between mb-4">
                 <div>
@@ -233,13 +241,10 @@
                 </div>
                 <i data-lucide="folder-kanban" class="w-5 h-5 text-sst-dark"></i>
               </div>
-              <div id="dashboard-projetos" class="space-y-3 flex-1 overflow-y-auto max-h-80 pr-1">
-                <!-- Preenchido via JS -->
-              </div>
+              <div id="dashboard-projetos" class="space-y-3 flex-1 overflow-y-auto max-h-80 pr-1"></div>
             </div>
           </div>
 
-          <!-- Alertas de Vencimento / Urgentes -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <div>
@@ -248,9 +253,7 @@
               </div>
               <i data-lucide="bell-ring" class="w-5 h-5 text-rose-500"></i>
             </div>
-            <div id="dashboard-alertas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              <!-- Preenchido via JS -->
-            </div>
+            <div id="dashboard-alertas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
         </section>
 
@@ -267,7 +270,6 @@
             </button>
           </div>
 
-          <!-- Filtros de Projetos -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -285,23 +287,18 @@
             </select>
           </div>
 
-          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <!-- Cards de projetos via JS -->
-          </div>
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- ================= VIEW: TAREFAS (KANBAN & TABELA) ================= -->
         <section id="view-tarefas" class="tab-view hidden space-y-5">
-          <!-- Barra de Controles e Filtros -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <!-- Busca -->
               <div class="relative flex-1 max-w-md">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="filter-search" type="text" placeholder="Buscar tarefa por título ou descrição..." oninput="renderTasks()" class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20 focus:border-sst-dark" />
               </div>
 
-              <!-- Toggle Kanban / Tabela -->
               <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
                 <button id="btn-mode-kanban" onclick="setTaskViewMode('kanban')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-sst-dark shadow-sm transition-all">
                   <i data-lucide="columns-3" class="w-4 h-4"></i>
@@ -314,7 +311,6 @@
               </div>
             </div>
 
-            <!-- Filtros -->
             <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1">
               <select id="filter-cliente" onchange="renderTasks()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
                 <option value="">Todos os Clientes</option>
@@ -348,12 +344,8 @@
             </div>
           </div>
 
-          <!-- Visualização Kanban -->
-          <div id="tasks-kanban" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
-            <!-- Colunas renderizadas via JS -->
-          </div>
+          <div id="tasks-kanban" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start"></div>
 
-          <!-- Visualização Tabela -->
           <div id="tasks-table" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -370,11 +362,45 @@
                     <th class="px-4 py-3.5 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody id="tasks-table-body" class="divide-y divide-slate-100 text-sm">
-                  <!-- Linhas via JS -->
-                </tbody>
+                <tbody id="tasks-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: CALENDÁRIO ================= -->
+        <section id="view-calendario" class="tab-view hidden space-y-5">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex items-center bg-slate-100 rounded-xl p-1">
+                <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-lg hover:bg-white text-slate-600 transition-colors" title="Mês anterior">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button onclick="goCalendarToday()" class="px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-white rounded-lg transition-colors">Hoje</button>
+                <button onclick="changeCalendarMonth(1)" class="p-2 rounded-lg hover:bg-white text-slate-600 transition-colors" title="Próximo mês">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <h3 id="calendar-month-label" class="text-lg font-bold text-slate-800 capitalize">Mês Ano</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sst-dark"></span>Tarefa SST</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>Projeto SST</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Pessoal</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 py-2.5">
+              <div>Dom</div>
+              <div>Seg</div>
+              <div>Ter</div>
+              <div>Qua</div>
+              <div>Qui</div>
+              <div>Sex</div>
+              <div>Sáb</div>
+            </div>
+            <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
           </div>
         </section>
 
@@ -383,7 +409,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div>
               <h3 class="font-bold text-slate-800 text-lg">Inspeções e Evidências em Campo</h3>
-              <p class="text-xs sm:text-sm text-slate-500">Registre não conformidades, planos de ação 5W2H, fotos e colha a assinatura do cliente.</p>
+              <p class="text-xs sm:text-sm text-slate-500">Registre não conformidades, planos de ação 5W2H, fotos, assinatura e gere relatório PDF.</p>
             </div>
             <button onclick="openInspectionModal()" class="inline-flex items-center justify-center gap-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
               <i data-lucide="camera" class="w-4 h-4"></i>
@@ -391,9 +417,7 @@
             </button>
           </div>
 
-          <div id="inspections-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Cards de inspeção via JS -->
-          </div>
+          <div id="inspections-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- ================= VIEW: CLIENTES ================= -->
@@ -409,9 +433,22 @@
             </button>
           </div>
 
-          <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <!-- Cards via JS -->
+          <!-- Busca de Clientes -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="filter-client-search" type="text" placeholder="Buscar cliente por Razão Social, CNPJ ou responsável..." oninput="renderClients()" class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20 focus:border-sst-dark" />
+            </div>
+            <select id="filter-client-risco" onchange="renderClients()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="">Todos os Graus de Risco</option>
+              <option value="1">Grau 1 (Leve)</option>
+              <option value="2">Grau 2 (Moderado)</option>
+              <option value="3">Grau 3 (Alto)</option>
+              <option value="4">Grau 4 (Crítico)</option>
+            </select>
           </div>
+
+          <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- ================= VIEW: EQUIPE ================= -->
@@ -427,14 +464,11 @@
             </button>
           </div>
 
-          <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Cards via JS -->
-          </div>
+          <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- ================= VIEW: CONTROLE PESSOAL ================= -->
         <section id="view-pessoal" class="tab-view hidden space-y-6">
-          <!-- KPIs Pessoais -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between mb-2">
@@ -448,103 +482,71 @@
             </div>
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Saldo do Mês</span>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Pendentes</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-sst-dark flex items-center justify-center">
-                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                  <i data-lucide="clock" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="kpi-pessoal-saldo" class="text-2xl font-extrabold text-sst-dark">R$ 0,00</p>
-              <p class="text-xs text-slate-500 mt-1">Receitas: <span id="kpi-pessoal-rec" class="text-emerald-600 font-semibold">R$ 0,00</span></p>
+              <p id="kpi-pessoal-pendentes" class="text-2xl font-extrabold text-sst-dark">0</p>
+              <p class="text-xs text-slate-500 mt-1"><span id="kpi-pessoal-com-prazo" class="font-semibold text-slate-700">0</span> com prazo definido</p>
             </div>
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Despesas</span>
-                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <i data-lucide="trending-down" class="w-4 h-4"></i>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Anotações</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="notebook-pen" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="kpi-pessoal-desp" class="text-2xl font-extrabold text-rose-600">R$ 0,00</p>
-              <p class="text-xs text-slate-500 mt-1">Total registrado</p>
+              <p id="kpi-pessoal-notas" class="text-2xl font-extrabold text-amber-600">0</p>
+              <p class="text-xs text-slate-500 mt-1">Notas organizadas</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Tarefas Pessoais -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 class="font-bold text-slate-800">Minhas Tarefas Pessoais</h3>
-                  <p class="text-xs text-slate-500">Compromissos, estudos, saúde e rotina</p>
-                </div>
+          <!-- Tarefas Pessoais -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-800">Minhas Tarefas Pessoais</h3>
+                <p class="text-xs text-slate-500">Compromissos, estudos, saúde e rotina (prazo opcional)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-pessoal-task-status" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
+                  <option value="todas">Todas</option>
+                  <option value="pendentes">Pendentes</option>
+                  <option value="concluidas">Concluídas</option>
+                </select>
                 <select id="filter-pessoal-task-cat" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
                   <option value="">Todas categorias</option>
                   <option value="Pessoal">Pessoal</option>
+                  <option value="Profissional">Profissional</option>
                   <option value="Saúde">Saúde</option>
                   <option value="Estudos">Estudos</option>
                   <option value="Casa">Casa</option>
-                  <option value="Financeiro">Financeiro</option>
                   <option value="Lazer">Lazer</option>
                 </select>
-              </div>
-              <form onsubmit="addPersonalTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input id="pessoal-task-input" type="text" required placeholder="Ex: Pagar conta de energia, ir à academia..." class="sm:col-span-6 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600" />
-                <select id="pessoal-task-cat" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
-                  <option value="Pessoal">Pessoal</option>
-                  <option value="Saúde">Saúde</option>
-                  <option value="Estudos">Estudos</option>
-                  <option value="Casa">Casa</option>
-                  <option value="Financeiro">Financeiro</option>
-                  <option value="Lazer">Lazer</option>
-                </select>
-                <button type="submit" class="sm:col-span-3 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shrink-0">Adicionar</button>
-              </form>
-              <div id="pessoal-tasks-list" class="space-y-2 max-h-80 overflow-y-auto">
-                <!-- Lista via JS -->
+                <button type="button" onclick="clearCompletedPersonalTasks()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors">Limpar concluídas</button>
               </div>
             </div>
-
-            <!-- Finanças Pessoais -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 class="font-bold text-slate-800">Controle Financeiro Pessoal</h3>
-                  <p class="text-xs text-slate-500">Registre entradas e saídas por categoria</p>
-                </div>
-                <select id="filter-pessoal-fin-cat" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
-                  <option value="">Todas categorias</option>
-                  <option value="Salário / Pró-labore">Salário / Pró-labore</option>
-                  <option value="Moradia">Moradia</option>
-                  <option value="Alimentação">Alimentação</option>
-                  <option value="Transporte">Transporte</option>
-                  <option value="Saúde">Saúde</option>
-                  <option value="Lazer">Lazer</option>
-                  <option value="Investimentos">Investimentos</option>
-                  <option value="Outros">Outros</option>
-                </select>
+            <form onsubmit="addPersonalTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input type="hidden" id="pessoal-task-edit-id" />
+              <input id="pessoal-task-input" type="text" required placeholder="Ex: Estudar NR-12, agendar consulta, organizar semana..." class="sm:col-span-5 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600" />
+              <select id="pessoal-task-cat" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
+                <option value="Pessoal">Pessoal</option>
+                <option value="Profissional">Profissional</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Estudos">Estudos</option>
+                <option value="Casa">Casa</option>
+                <option value="Lazer">Lazer</option>
+              </select>
+              <input id="pessoal-task-prazo" type="date" title="Prazo (opcional)" class="sm:col-span-2 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+              <div class="sm:col-span-2 flex gap-1.5">
+                <button type="submit" id="btn-save-pessoal-task" class="flex-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shrink-0">Adicionar</button>
+                <button type="button" id="btn-cancel-pessoal-task" onclick="cancelEditPersonalTask()" class="hidden px-2.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-xl" title="Cancelar edição">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
               </div>
-              <form onsubmit="addPersonalFinance(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-                <input id="pessoal-fin-desc" type="text" required placeholder="Descrição" class="sm:col-span-3 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
-                <input id="pessoal-fin-val" type="number" step="0.01" min="0.01" required placeholder="Valor" class="sm:col-span-3 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
-                <select id="pessoal-fin-cat" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
-                  <option value="Moradia">Moradia</option>
-                  <option value="Alimentação">Alimentação</option>
-                  <option value="Transporte">Transporte</option>
-                  <option value="Saúde">Saúde</option>
-                  <option value="Lazer">Lazer</option>
-                  <option value="Salário / Pró-labore">Salário / Pró-labore</option>
-                  <option value="Investimentos">Investimentos</option>
-                  <option value="Outros">Outros</option>
-                </select>
-                <select id="pessoal-fin-tipo" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
-                  <option value="despesa">Despesa</option>
-                  <option value="receita">Receita</option>
-                </select>
-                <button type="submit" class="sm:col-span-6 py-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold rounded-xl transition-colors">Lançar no Financeiro</button>
-              </form>
-              <div id="pessoal-fin-list" class="space-y-2 max-h-72 overflow-y-auto">
-                <!-- Lista via JS -->
-              </div>
-            </div>
+            </form>
+            <div id="pessoal-tasks-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
           </div>
 
           <!-- Minhas Anotações -->
@@ -557,14 +559,20 @@
                 </h3>
                 <p class="text-xs text-slate-500">Bloco de notas pessoal organizado por categoria</p>
               </div>
-              <select id="filter-pessoal-nota-cat" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none self-start sm:self-auto">
-                <option value="">Todas categorias</option>
-                <option value="Ideias">Ideias</option>
-                <option value="Reuniões">Reuniões</option>
-                <option value="Estudos">Estudos</option>
-                <option value="Lembretes">Lembretes</option>
-                <option value="Pessoal">Pessoal</option>
-              </select>
+              <div class="flex items-center gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="filter-pessoal-nota-search" type="text" placeholder="Buscar nota..." oninput="renderPersonal()" class="pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none" />
+                </div>
+                <select id="filter-pessoal-nota-cat" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
+                  <option value="">Todas categorias</option>
+                  <option value="Ideias">Ideias</option>
+                  <option value="Reuniões">Reuniões</option>
+                  <option value="Estudos">Estudos</option>
+                  <option value="Lembretes">Lembretes</option>
+                  <option value="Pessoal">Pessoal</option>
+                </select>
+              </div>
             </div>
 
             <form id="form-pessoal-nota" onsubmit="savePersonalNote(event)" class="space-y-2.5 bg-amber-50/40 p-4 rounded-xl border border-amber-100">
@@ -586,9 +594,7 @@
               </div>
             </form>
 
-            <div id="pessoal-notas-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              <!-- Notas via JS -->
-            </div>
+            <div id="pessoal-notas-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
         </section>
 
@@ -615,7 +621,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cliente (Empresa) *</label>
-            <select id="task-cliente" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
+            <select id="task-cliente" required onchange="updateTaskProjectOptions(this.value)" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Projeto Vinculado (Opcional)</label>
@@ -685,6 +691,22 @@
           <textarea id="task-obs" rows="3" placeholder="Detalhes adicionais, setor, número de colaboradores, etc." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
         </div>
 
+        <!-- Checklist / Subtarefas -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="list-checks" class="w-4 h-4 text-sst-dark"></i>
+              Checklist / Subtarefas
+            </label>
+            <span id="task-subtasks-count" class="text-[11px] font-semibold text-slate-500">0/0</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="task-subtask-input" type="text" placeholder="Ex: Realizar visita técnica, enviar ART..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <button type="button" onclick="addTaskSubtask()" class="px-3 py-2 bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold rounded-lg">Adicionar</button>
+          </div>
+          <div id="task-subtasks-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+        </div>
+
         <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeModal('modal-task')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
           <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Tarefa</button>
@@ -695,7 +717,7 @@
 
   <!-- ================= MODAL: PROJETO ================= -->
   <div id="modal-project" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto">
       <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
         <h3 id="modal-project-title" class="text-lg font-bold text-slate-800">Novo Projeto SST</h3>
         <button onclick="closeModal('modal-project')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
@@ -707,37 +729,35 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Código *</label>
-            <input id="project-codigo" type="text" required placeholder="PRJ-004" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <input id="project-codigo" type="text" required placeholder="PRJ-001" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nome do Projeto *</label>
-            <input id="project-nome" type="text" required placeholder="Ex: Implantação PGR + PCMSO" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <input id="project-nome" type="text" required placeholder="Ex: Renovação PGR/PCMSO 2027" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cliente *</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cliente (Empresa) *</label>
             <select id="project-cliente" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Responsável Técnico *</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Responsável *</label>
             <select id="project-responsavel" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Data de Início</label>
-            <input id="project-inicio" type="date" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Início</label>
+            <input id="project-inicio" type="date" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Prazo Final *</label>
-            <input id="project-prazo" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Prazo *</label>
+            <input id="project-prazo" type="date" required class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status</label>
-            <select id="project-status" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+            <select id="project-status" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
               <option value="Planejamento">Planejamento</option>
               <option value="Em Andamento" selected>Em Andamento</option>
               <option value="Aguardando Cliente">Aguardando Cliente</option>
@@ -745,10 +765,9 @@
             </select>
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">Descrição / Escopo</label>
-          <textarea id="project-descricao" rows="3" placeholder="Descreva os entregáveis e escopo técnico do projeto..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
+          <textarea id="project-descricao" rows="3" placeholder="Detalhes do escopo, entregas esperadas..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
         </div>
 
         <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
@@ -792,9 +811,7 @@
           </button>
         </div>
 
-        <div id="detail-proj-tasks" class="space-y-2.5">
-          <!-- Tarefas via JS -->
-        </div>
+        <div id="detail-proj-tasks" class="space-y-2.5"></div>
       </div>
     </div>
   </div>
@@ -905,21 +922,30 @@
   <div id="modal-inspection" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
       <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
-        <h3 class="text-lg font-bold text-slate-800">Registrar Inspeção e Evidência</h3>
+        <h3 id="modal-insp-title" class="text-lg font-bold text-slate-800">Registrar Inspeção e Evidência</h3>
         <button onclick="closeModal('modal-inspection')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="form-inspection" onsubmit="saveInspection(event)" class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
+        <input type="hidden" id="insp-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tarefa Vinculada *</label>
             <select id="insp-tarefa" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Data / Hora *</label>
-            <input id="insp-data" type="datetime-local" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status</label>
+            <select id="insp-status" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="Aberta">Aberta</option>
+              <option value="Em Correção">Em Correção</option>
+              <option value="Regularizada">Regularizada</option>
+            </select>
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Data / Hora *</label>
+          <input id="insp-data" type="datetime-local" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
         </div>
 
         <div>
@@ -932,7 +958,6 @@
           <textarea id="insp-plano" rows="2" required placeholder="O que fazer, quem fará, onde, quando e como..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
         </div>
 
-        <!-- Upload de Foto -->
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">Foto da Evidência (Opcional)</label>
           <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -946,7 +971,6 @@
           <img id="insp-foto-preview" class="hidden mt-3 max-h-44 rounded-xl border border-slate-200 object-cover" alt="Pré-visualização da evidência" />
         </div>
 
-        <!-- Assinatura Digital -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-xs font-semibold text-slate-600">Assinatura Digital do Cliente (Use o mouse ou dedo)</label>
@@ -988,13 +1012,14 @@
     <span id="toast-msg">Ação realizada!</span>
   </div>
 
-  <!-- ================= SCRIPT PRINCIPAL (FIREBASE + LÓGICA) ================= -->
+  <!-- ================= SCRIPT PRINCIPAL (FIREBASE + LOCALSTORAGE + LÓGICA) ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Estado em memória
+    const STORAGE_KEY = 'sst_pro_data_v2';
+
     const state = {
       tasks: [],
       projects: [],
@@ -1002,34 +1027,128 @@
       team: [],
       inspections: [],
       personalTasks: [],
-      personalFinances: [],
       personalNotes: [],
       taskViewMode: 'kanban',
       currentTab: 'dashboard',
-      dbReady: false,
       user: null,
       photoDataUrl: '',
       signatureDirty: false,
-      confirmCallback: null
+      confirmCallback: null,
+      tempSubtasks: [],
+      calendarDate: new Date()
     };
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'sst-pro-app';
     let db = null;
     let auth = null;
 
-    // Helpers de coleção (Caminho estrito conforme regras)
     const colRef = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
     const docRef = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
 
-    // Formatação de data relativa para seed
     const addDaysISO = (days) => {
       const d = new Date();
       d.setDate(d.getDate() + days);
       return d.toISOString().split('T')[0];
     };
 
-    // Inicialização Firebase + Seed inicial
+    function formatDateBR(val) {
+      if (!val) return '-';
+      const datePart = String(val).split('T')[0];
+      const parts = datePart.split('-');
+      if (parts.length !== 3) return val;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // Persistência local (garante que dados nunca sumam no GitHub Pages e salva módulo pessoal sempre)
+    function saveLocal() {
+      try {
+        const payload = {
+          clients: state.clients,
+          team: state.team,
+          projects: state.projects,
+          tasks: state.tasks,
+          inspections: state.inspections,
+          personalTasks: state.personalTasks,
+          personalNotes: state.personalNotes,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn('Não foi possível salvar no localStorage:', err);
+      }
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.clients)) state.clients = data.clients;
+        if (Array.isArray(data.team)) state.team = data.team;
+        if (Array.isArray(data.projects)) state.projects = data.projects;
+        if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+        if (Array.isArray(data.inspections)) state.inspections = data.inspections;
+        if (Array.isArray(data.personalTasks)) state.personalTasks = data.personalTasks;
+        if (Array.isArray(data.personalNotes)) state.personalNotes = data.personalNotes;
+        return true;
+      } catch (err) {
+        console.warn('Erro ao ler localStorage:', err);
+        return false;
+      }
+    }
+
+    window.exportBackup = () => {
+      const payload = {
+        app: 'Gestão de tarefas pessoal e profissional',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        clients: state.clients,
+        team: state.team,
+        projects: state.projects,
+        tasks: state.tasks,
+        inspections: state.inspections,
+        personalTasks: state.personalTasks,
+        personalNotes: state.personalNotes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_gestao_tarefas_${addDaysISO(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado com sucesso!');
+    };
+
+    window.importBackup = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.clients)) state.clients = data.clients;
+          if (Array.isArray(data.team)) state.team = data.team;
+          if (Array.isArray(data.projects)) state.projects = data.projects;
+          if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+          if (Array.isArray(data.inspections)) state.inspections = data.inspections;
+          if (Array.isArray(data.personalTasks)) state.personalTasks = data.personalTasks;
+          if (Array.isArray(data.personalNotes)) state.personalNotes = data.personalNotes;
+          saveLocal();
+          renderAll();
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          console.error(err);
+          showToast('Arquivo de backup inválido.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    };
+
     async function initApp() {
+      const hasLocal = loadLocal();
       try {
         if (typeof __firebase_config !== 'undefined') {
           const firebaseConfig = JSON.parse(__firebase_config);
@@ -1044,28 +1163,48 @@
           }
           state.user = auth.currentUser;
           await seedInitialDataIfEmpty();
+          if (state.personalTasks.length === 0 && state.personalNotes.length === 0) {
+            loadLocalPersonalSeed();
+          }
           attachListeners();
-          updateSyncStatus(true, 'Sincronizado');
+          updateSyncStatus(true, 'Sincronizado', 'Nuvem + backup local');
         } else {
-          // Fallback caso não haja config externa no preview
-          loadLocalFallbackSeed();
-          updateSyncStatus(false, 'Modo Demonstração');
+          if (!hasLocal) {
+            loadLocalFallbackSeed();
+            saveLocal();
+          }
+          updateSyncStatus(true, 'Salvo no Navegador', 'Use Backup para guardar');
         }
       } catch (err) {
         console.error('Erro ao inicializar Firebase:', err);
-        loadLocalFallbackSeed();
-        updateSyncStatus(false, 'Modo Demonstração');
+        if (!hasLocal) {
+          loadLocalFallbackSeed();
+          saveLocal();
+        }
+        updateSyncStatus(true, 'Salvo no Navegador', 'Use Backup para guardar');
       }
       renderAll();
     }
 
-    function updateSyncStatus(ok, text) {
+    function updateSyncStatus(ok, text, sub = 'Salvo automaticamente') {
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-text');
+      const subEl = document.getElementById('sync-sub');
       if (dot && label) {
         dot.className = `w-2.5 h-2.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}`;
         label.textContent = text;
+        if (subEl) subEl.textContent = sub;
       }
+    }
+
+    function loadLocalPersonalSeed() {
+      state.personalTasks = [
+        { id: 'pt1', titulo: 'Revisar planejamento da semana', categoria: 'Profissional', prazo: addDaysISO(2), done: false },
+        { id: 'pt2', titulo: 'Agendar consulta de rotina', categoria: 'Saúde', prazo: '', done: true }
+      ];
+      state.personalNotes = [
+        { id: 'pn1', titulo: 'Ideias para a consultoria', categoria: 'Ideias', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', updatedAt: formatDateBR(addDaysISO(0)) }
+      ];
     }
 
     function loadLocalFallbackSeed() {
@@ -1089,38 +1228,13 @@
         { id: 't4', titulo: 'Envio de Evento S-2240 ao eSocial', clienteId: 'c2', projetoId: 'p3', tipo: 'eSocial', responsavelId: 'e1', dataInicio: addDaysISO(-10), prazo: addDaysISO(5), status: 'Aguardando Cliente', prioridade: 'Média', observacoes: 'Aguardando retorno da lista atualizada de funções.' }
       ];
       state.inspections = [];
-      state.personalTasks = [
-        { id: 'pt1', titulo: 'Revisar planejamento financeiro do mês', categoria: 'Financeiro', done: false },
-        { id: 'pt2', titulo: 'Agendar consulta de rotina', categoria: 'Saúde', done: true }
-      ];
-      state.personalFinances = [
-        { id: 'pf1', desc: 'Pró-labore / Consultoria', categoria: 'Salário / Pró-labore', val: 4500, tipo: 'receita' },
-        { id: 'pf2', desc: 'Aluguel / Contas fixas', categoria: 'Moradia', val: 1200, tipo: 'despesa' }
-      ];
-      state.personalNotes = [
-        { id: 'pn1', titulo: 'Ideias para a consultoria', categoria: 'Ideias', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', updatedAt: formatDateBR(addDaysISO(0)) }
-      ];
+      loadLocalPersonalSeed();
     }
 
     async function seedInitialDataIfEmpty() {
       if (!state.user) return;
       const snap = await getDocs(colRef('sst_clients'));
-      if (!snap.empty) {
-        const pSnap = await getDocs(colRef('sst_projects'));
-        if (pSnap.empty) {
-          await setDoc(docRef('sst_projects', 'p_prj001'), {
-            codigo: 'PRJ-001',
-            nome: 'Renovação PGR/PCMSO 2027',
-            clienteId: snap.docs[0].id,
-            responsavelId: '',
-            dataInicio: addDaysISO(-10),
-            prazo: addDaysISO(20),
-            status: 'Em Andamento',
-            descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.'
-          });
-        }
-        return;
-      }
+      if (!snap.empty) return;
 
       const c1 = 'c_metalurgica_silva';
       const c2 = 'c_supermercado_bom_preco';
@@ -1145,22 +1259,10 @@
 
       const e1 = 'e_joao_pereira';
       const e2 = 'e_ana_costa';
-      await setDoc(docRef('sst_team', e1), {
-        nome: 'João Pereira',
-        email: 'joao@consultoriasst.com.br',
-        cargo: 'Técnico de Segurança',
-        registro: 'MTE 0001234'
-      });
-      await setDoc(docRef('sst_team', e2), {
-        nome: 'Ana Costa',
-        email: 'ana@consultoriasst.com.br',
-        cargo: 'Engenheiro de Segurança',
-        registro: 'CREA 0005678'
-      });
+      await setDoc(docRef('sst_team', e1), { nome: 'João Pereira', email: 'joao@consultoriasst.com.br', cargo: 'Técnico de Segurança', registro: 'MTE 0001234' });
+      await setDoc(docRef('sst_team', e2), { nome: 'Ana Costa', email: 'ana@consultoriasst.com.br', cargo: 'Engenheiro de Segurança', registro: 'CREA 0005678' });
 
       const p1 = 'p_prj001';
-      const p2 = 'p_prj002';
-      const p3 = 'p_prj003';
       await setDoc(docRef('sst_projects', p1), {
         codigo: 'PRJ-001',
         nome: 'Renovação PGR/PCMSO 2027',
@@ -1171,39 +1273,7 @@
         status: 'Em Andamento',
         descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.'
       });
-      await setDoc(docRef('sst_projects', p2), {
-        codigo: 'PRJ-002',
-        nome: 'Adequação NR-35 e Treinamentos',
-        clienteId: c1,
-        responsavelId: e1,
-        dataInicio: addDaysISO(-5),
-        prazo: addDaysISO(30),
-        status: 'Em Andamento',
-        descricao: 'Inspeção de linhas de vida e reciclagem da equipe de manutenção.'
-      });
-      await setDoc(docRef('sst_projects', p3), {
-        codigo: 'PRJ-003',
-        nome: 'Gestão eSocial SST',
-        clienteId: c2,
-        responsavelId: e1,
-        dataInicio: addDaysISO(-15),
-        prazo: addDaysISO(12),
-        status: 'Aguardando Cliente',
-        descricao: 'Fechamento e transmissão dos eventos S-2210, S-2220 e S-2240.'
-      });
 
-      await addDoc(colRef('sst_tasks'), {
-        titulo: 'Levantamento de Riscos no Setor de Solda',
-        clienteId: c1,
-        projetoId: p1,
-        tipo: 'PGR',
-        responsavelId: e2,
-        dataInicio: addDaysISO(-8),
-        prazo: addDaysISO(-2),
-        status: 'Concluído',
-        prioridade: 'Alta',
-        observacoes: 'Coleta de ruído e fumos metálicos concluída.'
-      });
       await addDoc(colRef('sst_tasks'), {
         titulo: 'Renovação Anual do PGR e Inventário de Riscos',
         clienteId: c1,
@@ -1216,69 +1286,42 @@
         prioridade: 'Urgente',
         observacoes: 'Revisar medições de ruído no setor de solda e caldeiraria.'
       });
-      await addDoc(colRef('sst_tasks'), {
-        titulo: 'Treinamento NR-35 (Trabalho em Altura)',
-        clienteId: c1,
-        projetoId: p2,
-        tipo: 'Treinamento',
-        responsavelId: e1,
-        dataInicio: addDaysISO(-2),
-        prazo: addDaysISO(10),
-        status: 'A Fazer',
-        prioridade: 'Alta',
-        observacoes: 'Turma de 12 colaboradores da manutenção.'
-      });
-      await addDoc(colRef('sst_tasks'), {
-        titulo: 'Envio de Evento S-2240 ao eSocial',
-        clienteId: c2,
-        projetoId: p3,
-        tipo: 'eSocial',
-        responsavelId: e1,
-        dataInicio: addDaysISO(-10),
-        prazo: addDaysISO(5),
-        status: 'Aguardando Cliente',
-        prioridade: 'Média',
-        observacoes: 'Aguardando retorno da lista atualizada de funções.'
-      });
     }
 
     function attachListeners() {
       if (!state.user) return;
       onSnapshot(colRef('sst_clients'), (snap) => {
         state.clients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocal();
         renderAll();
-      }, (err) => console.error('Erro clientes:', err));
-
+      });
       onSnapshot(colRef('sst_team'), (snap) => {
         state.team = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocal();
         renderAll();
-      }, (err) => console.error('Erro equipe:', err));
-
+      });
       onSnapshot(colRef('sst_projects'), (snap) => {
         state.projects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocal();
         renderAll();
-      }, (err) => console.error('Erro projetos:', err));
-
+      });
       onSnapshot(colRef('sst_tasks'), (snap) => {
         state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocal();
         renderAll();
-      }, (err) => console.error('Erro tarefas:', err));
-
+      });
       onSnapshot(colRef('sst_inspections'), (snap) => {
         state.inspections = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocal();
         renderDashboard();
         renderInspections();
-      }, (err) => console.error('Erro inspeções:', err));
+      });
     }
 
     // Auxiliares
     const getClientName = (id) => state.clients.find(c => c.id === id)?.razaoSocial || 'Cliente não encontrado';
     const getTeamName = (id) => state.team.find(t => t.id === id)?.nome || 'Não atribuído';
     const getProject = (id) => state.projects.find(p => p.id === id);
-    const getProjectLabel = (id) => {
-      const p = getProject(id);
-      return p ? `${p.codigo} - ${p.nome}` : '-';
-    };
     const getProjectProgress = (projectId) => {
       const tasks = state.tasks.filter(t => t.projetoId === projectId);
       if (tasks.length === 0) return { total: 0, done: 0, pct: 0 };
@@ -1291,13 +1334,6 @@
       today.setHours(0, 0, 0, 0);
       const target = new Date(iso + 'T00:00:00');
       return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-    };
-    const formatDateBR = (val) => {
-      if (!val) return '-';
-      const datePart = String(val).split('T')[0];
-      const parts = datePart.split('-');
-      if (parts.length !== 3) return val;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     };
 
     const priorityBadge = (p) => {
@@ -1322,13 +1358,14 @@
 
     // Navegação entre abas
     const tabMeta = {
-      dashboard: { title: 'Dashboard', subtitle: 'Visão geral das operações de Segurança do Trabalho' },
+      dashboard: { title: 'Dashboard', subtitle: 'Visão geral das tarefas pessoais e profissionais' },
       projetos: { title: 'Projetos SST', subtitle: 'Acompanhe escopos, prazos e progresso automático por entregas' },
       tarefas: { title: 'Tarefas & Kanban', subtitle: 'Acompanhe prazos, responsáveis e status em tempo real' },
-      inspecoes: { title: 'Inspeções em Campo', subtitle: 'Não conformidades, evidências fotográficas e assinatura digital' },
+      calendario: { title: 'Calendário de Prazos', subtitle: 'Visão mensal de tarefas SST, projetos e compromissos pessoais' },
+      inspecoes: { title: 'Inspeções em Campo', subtitle: 'Não conformidades, evidências fotográficas, assinatura e PDF' },
       clientes: { title: 'Clientes (Empresas)', subtitle: 'Cadastro de empresas, CNPJs e graus de risco NR-04' },
       equipe: { title: 'Equipe Técnica', subtitle: 'Engenheiros e Técnicos de Segurança do Trabalho' },
-      pessoal: { title: 'Meu Controle Pessoal', subtitle: 'Suas tarefas particulares e controle financeiro em um módulo separado' }
+      pessoal: { title: 'Meu Controle Pessoal', subtitle: 'Organização pessoal e profissional com tarefas e anotações' }
     };
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1336,9 +1373,15 @@
         const tab = btn.dataset.tab;
         state.currentTab = tab;
         document.querySelectorAll('.nav-btn').forEach(b => {
-          b.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white';
+          const isPessoal = b.classList.contains('nav-btn-pessoal');
+          b.className = isPessoal
+            ? 'nav-btn nav-btn-pessoal w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100 hover:bg-white/10 hover:text-white'
+            : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white';
         });
-        btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-white/15 text-white shadow-sm';
+        const isActivePessoal = btn.classList.contains('nav-btn-pessoal');
+        btn.className = isActivePessoal
+          ? 'nav-btn nav-btn-pessoal w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emerald-500/20 text-white shadow-sm'
+          : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-white/15 text-white shadow-sm';
         document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
         document.getElementById(`view-${tab}`).classList.remove('hidden');
         document.getElementById('page-title').textContent = tabMeta[tab].title;
@@ -1403,6 +1446,7 @@
       renderDashboard();
       renderProjects();
       renderTasks();
+      renderCalendar();
       renderClients();
       renderTeam();
       renderInspections();
@@ -1433,12 +1477,19 @@
       filterR.value = curR;
 
       document.getElementById('task-cliente').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.razaoSocial}</option>`).join('');
-      document.getElementById('task-projeto').innerHTML = `<option value="">Sem projeto vinculado</option>` + state.projects.map(p => `<option value="${p.id}">${p.codigo} - ${p.nome}</option>`).join('');
       document.getElementById('task-responsavel').innerHTML = state.team.map(t => `<option value="${t.id}">${t.nome} (${t.cargo})</option>`).join('');
       document.getElementById('project-cliente').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.razaoSocial}</option>`).join('');
       document.getElementById('project-responsavel').innerHTML = state.team.map(t => `<option value="${t.id}">${t.nome} (${t.cargo})</option>`).join('');
       document.getElementById('insp-tarefa').innerHTML = state.tasks.map(t => `<option value="${t.id}">${t.titulo} - ${getClientName(t.clienteId)}</option>`).join('');
     }
+
+    window.updateTaskProjectOptions = (clientId, selectedProjectId = '') => {
+      const sel = document.getElementById('task-projeto');
+      if (!sel) return;
+      const list = clientId ? state.projects.filter(p => p.clienteId === clientId) : state.projects;
+      sel.innerHTML = `<option value="">Sem projeto vinculado</option>` + list.map(p => `<option value="${p.id}">${p.codigo} - ${p.nome}</option>`).join('');
+      sel.value = selectedProjectId || '';
+    };
 
     // ================= DASHBOARD =================
     function renderDashboard() {
@@ -1459,11 +1510,9 @@
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-inspecoes').textContent = state.inspections.length;
 
-      // Gráfico por Tipo
       const tipos = ['PGR', 'PCMSO', 'LTCAT', 'Treinamento', 'eSocial', 'Visita Técnica'];
       const colors = ['bg-sst-dark', 'bg-sky-600', 'bg-indigo-600', 'bg-emerald-600', 'bg-amber-500', 'bg-slate-600'];
-      const chart = document.getElementById('chart-tipos');
-      chart.innerHTML = tipos.map((tipo, i) => {
+      document.getElementById('chart-tipos').innerHTML = tipos.map((tipo, i) => {
         const count = state.tasks.filter(t => t.tipo === tipo).length;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
         return `
@@ -1479,7 +1528,6 @@
         `;
       }).join('');
 
-      // Projetos em destaque
       const projBox = document.getElementById('dashboard-projetos');
       if (state.projects.length === 0) {
         projBox.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Nenhum projeto cadastrado.</div>`;
@@ -1502,7 +1550,6 @@
         }).join('');
       }
 
-      // Alertas de vencimento
       const alertas = state.tasks
         .filter(t => t.status !== 'Concluído' && (t.prioridade === 'Urgente' || daysUntil(t.prazo) <= 10))
         .sort((a, b) => (a.prazo || '').localeCompare(b.prazo || ''));
@@ -1657,6 +1704,7 @@
         } else {
           state.projects.push({ id: 'p_' + Date.now(), ...data });
         }
+        saveLocal();
         renderAll();
       }
       closeModal('modal-project');
@@ -1664,11 +1712,17 @@
     };
 
     window.deleteProject = (id) => {
-      openConfirm('Excluir projeto?', 'As tarefas vinculadas continuarão salvas, mas ficarão sem projeto.', async () => {
+      openConfirm('Excluir projeto?', 'As tarefas vinculadas continuarão salvas e terão o vínculo com este projeto removido.', async () => {
         if (state.user) {
           await deleteDoc(docRef('sst_projects', id));
+          const linked = state.tasks.filter(t => t.projetoId === id);
+          for (const t of linked) {
+            await updateDoc(docRef('sst_tasks', t.id), { projetoId: '' });
+          }
         } else {
           state.projects = state.projects.filter(p => p.id !== id);
+          state.tasks.forEach(t => { if (t.projetoId === id) t.projetoId = ''; });
+          saveLocal();
           renderAll();
         }
         showToast('Projeto excluído.');
@@ -1761,9 +1815,7 @@
         'Concluído': 'border-t-emerald-500'
       };
 
-      // Kanban
-      const kanban = document.getElementById('tasks-kanban');
-      kanban.innerHTML = cols.map(status => {
+      document.getElementById('tasks-kanban').innerHTML = cols.map(status => {
         const items = tasks.filter(t => t.status === status);
         return `
           <div class="kanban-col bg-slate-200/60 rounded-2xl p-3 border border-slate-200 border-t-4 ${colColors[status]} min-h-[260px]"
@@ -1784,6 +1836,12 @@
                     ${priorityBadge(t.prioridade)}
                   </div>
                   <h5 class="text-sm font-bold text-slate-800 leading-snug mb-1.5">${t.titulo}</h5>
+                  ${Array.isArray(t.subtarefas) && t.subtarefas.length > 0 ? `
+                    <p class="text-[11px] font-semibold text-slate-600 bg-slate-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded mb-2 mr-1">
+                      <i data-lucide="list-checks" class="w-3 h-3 text-sst-dark"></i>
+                      ${t.subtarefas.filter(s => s.done).length}/${t.subtarefas.length} etapas
+                    </p>
+                  ` : ''}
                   ${t.projetoId && getProject(t.projetoId) ? `
                     <p class="text-[11px] font-mono text-emerald-700 bg-emerald-50 inline-flex items-center gap-1 px-1.5 py-0.5 rounded mb-2">
                       <i data-lucide="folder-kanban" class="w-3 h-3"></i>
@@ -1821,16 +1879,13 @@
         `;
       }).join('');
 
-      // Tabela
       const tbody = document.getElementById('tasks-table-body');
       if (tasks.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400">Nenhuma tarefa encontrada com os filtros atuais.</td></tr>`;
       } else {
         tbody.innerHTML = tasks.map(t => `
           <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="px-4 py-3 font-semibold text-slate-800 max-w-xs">
-              <p class="truncate">${t.titulo}</p>
-            </td>
+            <td class="px-4 py-3 font-semibold text-slate-800 max-w-xs"><p class="truncate">${t.titulo}</p></td>
             <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${getClientName(t.clienteId)}</td>
             <td class="px-4 py-3 text-xs font-mono text-slate-600 whitespace-nowrap">${t.projetoId && getProject(t.projetoId) ? getProject(t.projetoId).codigo : '-'}</td>
             <td class="px-4 py-3"><span class="text-xs font-semibold text-sst-dark bg-sst-soft px-2 py-0.5 rounded-md whitespace-nowrap">${t.tipo}</span></td>
@@ -1865,6 +1920,7 @@
       } else {
         const t = state.tasks.find(x => x.id === taskId);
         if (t) t.status = newStatus;
+        saveLocal();
         renderAll();
       }
       showToast(`Status atualizado para "${newStatus}"`);
@@ -1873,13 +1929,14 @@
     window.openTaskModal = (id = '', presetProjectId = '', presetClientId = '') => {
       document.getElementById('form-task').reset();
       document.getElementById('task-id').value = id;
+      state.tempSubtasks = [];
       if (id) {
         const t = state.tasks.find(x => x.id === id);
         if (!t) return;
         document.getElementById('modal-task-title').textContent = 'Editar Tarefa SST';
         document.getElementById('task-titulo').value = t.titulo || '';
         document.getElementById('task-cliente').value = t.clienteId || '';
-        document.getElementById('task-projeto').value = t.projetoId || '';
+        updateTaskProjectOptions(t.clienteId || '', t.projetoId || '');
         document.getElementById('task-tipo').value = t.tipo || 'PGR';
         document.getElementById('task-responsavel').value = t.responsavelId || '';
         document.getElementById('task-prioridade').value = t.prioridade || 'Média';
@@ -1887,14 +1944,62 @@
         document.getElementById('task-inicio').value = t.dataInicio || '';
         document.getElementById('task-prazo').value = t.prazo || '';
         document.getElementById('task-obs').value = t.observacoes || '';
+        state.tempSubtasks = Array.isArray(t.subtarefas) ? t.subtarefas.map(s => ({ ...s })) : [];
       } else {
         document.getElementById('modal-task-title').textContent = 'Nova Tarefa SST';
-        if (presetClientId) document.getElementById('task-cliente').value = presetClientId;
-        if (presetProjectId) document.getElementById('task-projeto').value = presetProjectId;
+        const cid = presetClientId || document.getElementById('task-cliente').value;
+        if (cid) document.getElementById('task-cliente').value = cid;
+        updateTaskProjectOptions(cid, presetProjectId);
         document.getElementById('task-inicio').value = addDaysISO(0);
         document.getElementById('task-prazo').value = addDaysISO(7);
       }
+      renderTaskSubtasks();
       openModal('modal-task');
+    };
+
+    window.renderTaskSubtasks = () => {
+      const list = document.getElementById('task-subtasks-list');
+      const countEl = document.getElementById('task-subtasks-count');
+      if (!list) return;
+      const done = state.tempSubtasks.filter(s => s.done).length;
+      if (countEl) countEl.textContent = `${done}/${state.tempSubtasks.length}`;
+      if (state.tempSubtasks.length === 0) {
+        list.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Nenhuma etapa adicionada.</p>`;
+        return;
+      }
+      list.innerHTML = state.tempSubtasks.map((s, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleTaskSubtask(${idx})" class="w-3.5 h-3.5 rounded text-sst-dark" />
+            <span class="text-xs truncate ${s.done ? 'line-through text-slate-400' : 'text-slate-700'}">${s.titulo}</span>
+          </label>
+          <button type="button" onclick="removeTaskSubtask(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    };
+
+    window.addTaskSubtask = () => {
+      const input = document.getElementById('task-subtask-input');
+      const titulo = input.value.trim();
+      if (!titulo) return;
+      state.tempSubtasks.push({ id: 'st_' + Date.now(), titulo, done: false });
+      input.value = '';
+      renderTaskSubtasks();
+    };
+
+    window.toggleTaskSubtask = (idx) => {
+      if (state.tempSubtasks[idx]) {
+        state.tempSubtasks[idx].done = !state.tempSubtasks[idx].done;
+        renderTaskSubtasks();
+      }
+    };
+
+    window.removeTaskSubtask = (idx) => {
+      state.tempSubtasks.splice(idx, 1);
+      renderTaskSubtasks();
     };
 
     window.saveTask = async (e) => {
@@ -1910,7 +2015,8 @@
         status: document.getElementById('task-status').value,
         dataInicio: document.getElementById('task-inicio').value,
         prazo: document.getElementById('task-prazo').value,
-        observacoes: document.getElementById('task-obs').value.trim()
+        observacoes: document.getElementById('task-obs').value.trim(),
+        subtarefas: state.tempSubtasks
       };
       if (state.user) {
         if (id) await updateDoc(docRef('sst_tasks', id), data);
@@ -1922,6 +2028,7 @@
         } else {
           state.tasks.push({ id: 't_' + Date.now(), ...data });
         }
+        saveLocal();
         renderAll();
       }
       closeModal('modal-task');
@@ -1934,17 +2041,86 @@
           await deleteDoc(docRef('sst_tasks', id));
         } else {
           state.tasks = state.tasks.filter(t => t.id !== id);
+          saveLocal();
           renderAll();
         }
         showToast('Tarefa excluída.');
       });
     };
 
+    // ================= CALENDÁRIO MENSAL =================
+    window.changeCalendarMonth = (delta) => {
+      const d = state.calendarDate || new Date();
+      state.calendarDate = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+      renderCalendar();
+    };
+
+    window.goCalendarToday = () => {
+      state.calendarDate = new Date();
+      renderCalendar();
+    };
+
+    window.renderCalendar = () => {
+      const grid = document.getElementById('calendar-grid');
+      const label = document.getElementById('calendar-month-label');
+      if (!grid || !label) return;
+
+      const cur = state.calendarDate || new Date();
+      const year = cur.getFullYear();
+      const month = cur.getMonth();
+      label.textContent = cur.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayISO = addDaysISO(0);
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) {
+        cells += `<div class="min-h-[90px] sm:min-h-[110px] bg-slate-50/50 p-1.5"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = iso === todayISO;
+        const dayTasks = state.tasks.filter(t => t.prazo === iso);
+        const dayProjs = state.projects.filter(p => p.prazo === iso);
+        const dayPersonal = state.personalTasks.filter(pt => pt.prazo === iso && !pt.done);
+
+        const badges = [
+          ...dayTasks.map(t => `<button type="button" onclick="openTaskModal('${t.id}')" title="${t.titulo}" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sst-dark text-white truncate block hover:opacity-90">${t.titulo}</button>`),
+          ...dayProjs.map(p => `<button type="button" onclick="openProjectDetail('${p.id}')" title="${p.nome}" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500 text-white truncate block hover:opacity-90">${p.codigo}</button>`),
+          ...dayPersonal.map(pt => `<div title="${pt.titulo}" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500 text-white truncate">${pt.titulo}</div>`)
+        ].join('');
+
+        cells += `
+          <div class="min-h-[90px] sm:min-h-[110px] p-1.5 space-y-1 ${isToday ? 'bg-blue-50/60' : 'bg-white'}">
+            <div class="flex justify-end">
+              <span class="text-[11px] font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-sst-dark text-white' : 'text-slate-600'}">${day}</span>
+            </div>
+            <div class="space-y-1 overflow-y-auto max-h-20">${badges}</div>
+          </div>
+        `;
+      }
+      grid.innerHTML = cells;
+    };
+
     // ================= CLIENTES =================
-    function renderClients() {
+    window.renderClients = () => {
       const grid = document.getElementById('clients-grid');
-      if (state.clients.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">Nenhum cliente cadastrado.</div>`;
+      const search = (document.getElementById('filter-client-search')?.value || '').toLowerCase().trim();
+      const risco = document.getElementById('filter-client-risco')?.value || '';
+
+      const filtered = state.clients.filter(c => {
+        if (risco && String(c.grauRisco) !== risco) return false;
+        if (search) {
+          const hay = `${c.razaoSocial || ''} ${c.cnpj || ''} ${c.responsavel || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">Nenhum cliente encontrado.</div>`;
         return;
       }
       const riskStyle = {
@@ -1953,7 +2129,7 @@
         3: 'bg-amber-50 text-amber-700 border-amber-200',
         4: 'bg-rose-50 text-rose-700 border-rose-200'
       };
-      grid.innerHTML = state.clients.map(c => `
+      grid.innerHTML = filtered.map(c => `
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -1971,12 +2147,29 @@
               <p class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${c.email || '-'}</span></p>
             </div>
           </div>
-          <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-end gap-1.5 mt-4 pt-3 border-t border-slate-100">
             <button onclick="openClientModal('${c.id}')" class="px-3 py-1.5 text-xs font-semibold text-sst-dark bg-sst-soft hover:bg-blue-100 rounded-lg transition-colors">Editar</button>
+            <button onclick="deleteClient('${c.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Excluir cliente">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
       `).join('');
-    }
+      lucide.createIcons();
+    };
+
+    window.deleteClient = (id) => {
+      openConfirm('Excluir cliente?', 'Projetos e tarefas vinculados continuarão salvos, mas ficarão sem o nome da empresa.', async () => {
+        if (state.user) {
+          await deleteDoc(docRef('sst_clients', id));
+        } else {
+          state.clients = state.clients.filter(c => c.id !== id);
+          saveLocal();
+          renderAll();
+        }
+        showToast('Cliente removido.');
+      });
+    };
 
     window.openClientModal = (id = '') => {
       document.getElementById('form-client').reset();
@@ -2003,7 +2196,6 @@
       openModal('modal-client');
     };
 
-    // Máscara automática de CNPJ e disparo da consulta ao completar 14 dígitos
     window.handleCnpjInput = (input) => {
       let v = input.value.replace(/\D/g, '').slice(0, 14);
       v = v.replace(/^(\d{2})(\d)/, '$1.$2');
@@ -2016,7 +2208,6 @@
       }
     };
 
-    // Consulta pública gratuita de CNPJ (BrasilAPI com fallback para publica.cnpj.ws)
     window.fetchCnpjData = async () => {
       const rawCnpj = document.getElementById('client-cnpj').value.replace(/\D/g, '');
       const statusEl = document.getElementById('cnpj-status');
@@ -2033,47 +2224,37 @@
       btn.disabled = true;
 
       try {
-        let razao = '';
-        let endereco = '';
-        let telefone = '';
-        let email = '';
-
-        // 1. Tentativa via BrasilAPI
+        let razao = '', endereco = '', telefone = '', email = '';
         try {
           const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${rawCnpj}`);
           if (resp.ok) {
             const d = await resp.json();
             razao = d.razao_social || d.nome_fantasia || '';
-            const endParts = [
+            endereco = [
               d.logradouro ? `${d.descricao_tipo_de_logradouro ? d.descricao_tipo_de_logradouro + ' ' : ''}${d.logradouro}` : '',
               d.numero ? `nº ${d.numero}` : '',
               d.complemento || '',
               d.bairro || '',
               d.municipio && d.uf ? `${d.municipio} - ${d.uf}` : (d.municipio || d.uf || '')
-            ].filter(Boolean);
-            endereco = endParts.join(', ');
+            ].filter(Boolean).join(', ');
             telefone = d.ddd_telefone_1 || '';
             email = d.email || '';
           }
-        } catch (e) {
-          console.warn('BrasilAPI falhou, tentando alternativa...', e);
-        }
+        } catch (e) {}
 
-        // 2. Fallback via publica.cnpj.ws se não retornou Razão Social
         if (!razao) {
           const resp2 = await fetch(`https://publica.cnpj.ws/cnpj/${rawCnpj}`);
-          if (!resp2.ok) throw new Error('CNPJ não encontrado nas bases públicas');
+          if (!resp2.ok) throw new Error('CNPJ não encontrado');
           const d2 = await resp2.json();
           const est = d2.estabelecimento || {};
           razao = d2.razao_social || est.nome_fantasia || '';
-          const endParts2 = [
+          endereco = [
             est.tipo_logradouro && est.logradouro ? `${est.tipo_logradouro} ${est.logradouro}` : (est.logradouro || ''),
             est.numero ? `nº ${est.numero}` : '',
             est.complemento || '',
             est.bairro || '',
             est.cidade && est.estado ? `${est.cidade.nome} - ${est.estado.sigla}` : ''
-          ].filter(Boolean);
-          endereco = endParts2.join(', ');
+          ].filter(Boolean).join(', ');
           telefone = est.ddd1 && est.telefone1 ? `(${est.ddd1}) ${est.telefone1}` : '';
           email = est.email || '';
         }
@@ -2087,7 +2268,6 @@
         statusEl.className = 'text-[11px] text-emerald-600 mt-1 font-medium';
         showToast('Dados do CNPJ carregados!');
       } catch (err) {
-        console.error('Erro ao consultar CNPJ:', err);
         statusEl.textContent = 'Não foi possível consultar este CNPJ automaticamente.';
         statusEl.className = 'text-[11px] text-rose-600 mt-1';
       } finally {
@@ -2117,6 +2297,7 @@
         } else {
           state.clients.push({ id: 'c_' + Date.now(), ...data });
         }
+        saveLocal();
         renderAll();
       }
       closeModal('modal-client');
@@ -2192,6 +2373,7 @@
         } else {
           state.team.push({ id: 'e_' + Date.now(), ...data });
         }
+        saveLocal();
         renderAll();
       }
       closeModal('modal-team');
@@ -2204,16 +2386,17 @@
           await deleteDoc(docRef('sst_team', id));
         } else {
           state.team = state.team.filter(t => t.id !== id);
+          saveLocal();
           renderAll();
         }
         showToast('Membro removido da equipe.');
       });
     };
 
-    // ================= INSPEÇÕES & ASSINATURA DIGITAL =================
+    // ================= INSPEÇÕES, EDIÇÃO & RELATÓRIO PDF =================
     let sigCanvas, sigCtx, isDrawing = false;
 
-    function initSignatureCanvas() {
+    function initSignatureCanvas(existingDataUrl = '') {
       sigCanvas = document.getElementById('signature-canvas');
       if (!sigCanvas) return;
       const rect = sigCanvas.parentElement.getBoundingClientRect();
@@ -2225,28 +2408,20 @@
       sigCtx.lineCap = 'round';
       sigCtx.lineJoin = 'round';
 
+      if (existingDataUrl) {
+        const img = new Image();
+        img.onload = () => sigCtx.drawImage(img, 0, 0);
+        img.src = existingDataUrl;
+      }
+
       const getPos = (e) => {
         const r = sigCanvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         return { x: clientX - r.left, y: clientY - r.top };
       };
-
-      const start = (e) => {
-        e.preventDefault();
-        isDrawing = true;
-        state.signatureDirty = true;
-        const p = getPos(e);
-        sigCtx.beginPath();
-        sigCtx.moveTo(p.x, p.y);
-      };
-      const move = (e) => {
-        if (!isDrawing) return;
-        e.preventDefault();
-        const p = getPos(e);
-        sigCtx.lineTo(p.x, p.y);
-        sigCtx.stroke();
-      };
+      const start = (e) => { e.preventDefault(); isDrawing = true; state.signatureDirty = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
       const stop = () => { isDrawing = false; };
 
       sigCanvas.onmousedown = start;
@@ -2269,7 +2444,6 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        // Redimensionar para manter documento leve
         const img = new Image();
         img.onload = () => {
           const maxW = 800;
@@ -2277,8 +2451,7 @@
           const canvas = document.createElement('canvas');
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           state.photoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
           const preview = document.getElementById('insp-foto-preview');
           preview.src = state.photoDataUrl;
@@ -2299,22 +2472,51 @@
       document.getElementById('btn-remove-photo').classList.add('hidden');
     };
 
-    window.openInspectionModal = () => {
+    window.openInspectionModal = (id = '') => {
       document.getElementById('form-inspection').reset();
+      document.getElementById('insp-id').value = id;
       clearPhotoPreview();
       state.signatureDirty = false;
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      document.getElementById('insp-data').value = now.toISOString().slice(0, 16);
+      let existingSig = '';
+
+      if (id) {
+        const insp = state.inspections.find(x => x.id === id);
+        if (!insp) return;
+        document.getElementById('modal-insp-title').textContent = 'Editar Inspeção em Campo';
+        document.getElementById('insp-tarefa').value = insp.tarefaId || '';
+        document.getElementById('insp-status').value = insp.status || 'Aberta';
+        document.getElementById('insp-data').value = insp.dataHora || '';
+        document.getElementById('insp-nc').value = insp.naoConformidade || '';
+        document.getElementById('insp-plano').value = insp.planoAcao || '';
+        if (insp.foto) {
+          state.photoDataUrl = insp.foto;
+          const preview = document.getElementById('insp-foto-preview');
+          preview.src = insp.foto;
+          preview.classList.remove('hidden');
+          document.getElementById('btn-remove-photo').classList.remove('hidden');
+        }
+        if (insp.assinatura) {
+          existingSig = insp.assinatura;
+          state.signatureDirty = true;
+        }
+      } else {
+        document.getElementById('modal-insp-title').textContent = 'Registrar Inspeção e Evidência';
+        document.getElementById('insp-status').value = 'Aberta';
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('insp-data').value = now.toISOString().slice(0, 16);
+      }
       openModal('modal-inspection');
-      setTimeout(initSignatureCanvas, 80);
+      setTimeout(() => initSignatureCanvas(existingSig), 80);
     };
 
     window.saveInspection = async (e) => {
       e.preventDefault();
+      const id = document.getElementById('insp-id').value;
       const assinatura = state.signatureDirty && sigCanvas ? sigCanvas.toDataURL('image/png') : '';
       const data = {
         tarefaId: document.getElementById('insp-tarefa').value,
+        status: document.getElementById('insp-status').value || 'Aberta',
         dataHora: document.getElementById('insp-data').value,
         naoConformidade: document.getElementById('insp-nc').value.trim(),
         planoAcao: document.getElementById('insp-plano').value.trim(),
@@ -2322,14 +2524,21 @@
         assinatura
       };
       if (state.user) {
-        await addDoc(colRef('sst_inspections'), data);
+        if (id) await updateDoc(docRef('sst_inspections', id), data);
+        else await addDoc(colRef('sst_inspections'), data);
       } else {
-        state.inspections.unshift({ id: 'i_' + Date.now(), ...data });
+        if (id) {
+          const idx = state.inspections.findIndex(x => x.id === id);
+          if (idx > -1) state.inspections[idx] = { id, ...data };
+        } else {
+          state.inspections.unshift({ id: 'i_' + Date.now(), ...data });
+        }
+        saveLocal();
         renderDashboard();
         renderInspections();
       }
       closeModal('modal-inspection');
-      showToast('Inspeção registrada com sucesso!');
+      showToast(id ? 'Inspeção atualizada!' : 'Inspeção registrada com sucesso!');
     };
 
     window.deleteInspection = (id) => {
@@ -2338,11 +2547,67 @@
           await deleteDoc(docRef('sst_inspections', id));
         } else {
           state.inspections = state.inspections.filter(i => i.id !== id);
+          saveLocal();
           renderDashboard();
           renderInspections();
         }
         showToast('Inspeção excluída.');
       });
+    };
+
+    window.printInspectionReport = (id) => {
+      const i = state.inspections.find(x => x.id === id);
+      if (!i) return;
+      const task = state.tasks.find(t => t.id === i.tarefaId);
+      const cliente = task ? getClientName(task.clienteId) : '-';
+      const resp = task ? getTeamName(task.responsavelId) : '-';
+      const w = window.open('', '_blank');
+      w.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Relatório de Inspeção SST</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #1e293b; padding: 32px; max-width: 800px; margin: 0 auto; }
+            .header { border-bottom: 3px solid #1F4E78; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+            .header h1 { margin: 0; color: #1F4E78; font-size: 22px; }
+            .meta { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; font-size: 13px; line-height: 1.6; }
+            .box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+            .box h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; color: #1F4E78; }
+            .photo { max-width: 100%; max-height: 360px; border-radius: 8px; border: 1px solid #cbd5e1; }
+            .sig { height: 70px; border: 1px solid #cbd5e1; background: #f8fafc; padding: 6px; border-radius: 6px; }
+            @media print { button { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <h1>Relatório de Inspeção Técnica — SST</h1>
+              <small>Status: <strong>${i.status || 'Aberta'}</strong></small>
+            </div>
+            <button onclick="window.print()" style="padding:8px 14px;background:#1F4E78;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Imprimir / Salvar PDF</button>
+          </div>
+          <div class="meta">
+            <strong>Empresa / Cliente:</strong> ${cliente}<br/>
+            <strong>Tarefa Vinculada:</strong> ${task ? task.titulo : '-'}<br/>
+            <strong>Responsável Técnico:</strong> ${resp}<br/>
+            <strong>Data da Inspeção:</strong> ${formatDateBR(i.dataHora)}
+          </div>
+          <div class="box">
+            <h3>Não Conformidade Identificada</h3>
+            <p>${i.naoConformidade}</p>
+          </div>
+          <div class="box">
+            <h3>Plano de Ação (5W2H)</h3>
+            <p>${i.planoAcao}</p>
+          </div>
+          ${i.foto ? `<div class="box"><h3>Evidência Fotográfica</h3><img class="photo" src="${i.foto}" /></div>` : ''}
+          ${i.assinatura ? `<div class="box"><h3>Assinatura do Responsável / Cliente</h3><img class="sig" src="${i.assinatura}" /></div>` : ''}
+        </body>
+        </html>
+      `);
+      w.document.close();
     };
 
     function renderInspections() {
@@ -2352,18 +2617,36 @@
         list.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">Nenhuma inspeção registrada em campo ainda. Clique em <strong>Nova Inspeção</strong> para começar.</div>`;
         return;
       }
+      const inspStatusColor = {
+        'Aberta': 'bg-rose-100 text-rose-700',
+        'Em Correção': 'bg-amber-100 text-amber-800',
+        'Regularizada': 'bg-emerald-100 text-emerald-700'
+      };
       list.innerHTML = state.inspections.map(i => {
         const task = state.tasks.find(t => t.id === i.tarefaId);
+        const st = i.status || 'Aberta';
         return `
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-bold text-sst-dark">${task ? task.titulo : 'Tarefa vinculada'}</p>
-                <p class="text-[11px] text-slate-500">${task ? getClientName(task.clienteId) : ''} • ${formatDateBR(i.dataHora)}</p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${inspStatusColor[st] || inspStatusColor['Aberta']}">${st}</span>
+                  <span class="text-[11px] text-slate-400">${formatDateBR(i.dataHora)}</span>
+                </div>
+                <p class="text-xs font-bold text-sst-dark truncate">${task ? task.titulo : 'Tarefa vinculada'}</p>
+                <p class="text-[11px] text-slate-500 truncate">${task ? getClientName(task.clienteId) : ''}</p>
               </div>
-              <button onclick="deleteInspection('${i.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Excluir">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="printInspectionReport('${i.id}')" class="p-1.5 text-slate-500 hover:text-sst-dark hover:bg-sst-soft rounded-lg" title="Gerar Relatório / PDF">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openInspectionModal('${i.id}')" class="p-1.5 text-slate-500 hover:text-sst-dark hover:bg-slate-100 rounded-lg" title="Editar">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteInspection('${i.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Excluir">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
             <div class="bg-rose-50/60 border border-rose-100 rounded-xl p-3">
               <p class="text-[10px] font-bold uppercase text-rose-700 mb-0.5">Não Conformidade</p>
@@ -2387,21 +2670,14 @@
     }
 
     // ================= CONTROLE PESSOAL =================
-    const formatBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
     const personalCatBadge = (cat) => {
       const map = {
         'Pessoal': 'bg-slate-100 text-slate-700',
+        'Profissional': 'bg-blue-50 text-sst-dark',
         'Saúde': 'bg-emerald-50 text-emerald-700',
         'Estudos': 'bg-indigo-50 text-indigo-700',
         'Casa': 'bg-sky-50 text-sky-700',
-        'Financeiro': 'bg-amber-50 text-amber-800',
         'Lazer': 'bg-pink-50 text-pink-700',
-        'Salário / Pró-labore': 'bg-emerald-50 text-emerald-700',
-        'Moradia': 'bg-blue-50 text-blue-700',
-        'Alimentação': 'bg-orange-50 text-orange-700',
-        'Transporte': 'bg-cyan-50 text-cyan-700',
-        'Investimentos': 'bg-violet-50 text-violet-700',
         'Ideias': 'bg-amber-100 text-amber-800',
         'Reuniões': 'bg-blue-100 text-blue-800',
         'Lembretes': 'bg-rose-100 text-rose-700',
@@ -2413,97 +2689,100 @@
 
     window.renderPersonal = () => {
       const tList = document.getElementById('pessoal-tasks-list');
-      const fList = document.getElementById('pessoal-fin-list');
-      if (!tList || !fList) return;
+      if (!tList) return;
 
       const taskCatFilter = document.getElementById('filter-pessoal-task-cat')?.value || '';
-      const finCatFilter = document.getElementById('filter-pessoal-fin-cat')?.value || '';
+      const taskStatusFilter = document.getElementById('filter-pessoal-task-status')?.value || 'todas';
       const notaCatFilter = document.getElementById('filter-pessoal-nota-cat')?.value || '';
+      const notaSearch = (document.getElementById('filter-pessoal-nota-search')?.value || '').toLowerCase().trim();
 
       const doneCount = state.personalTasks.filter(t => t.done).length;
       document.getElementById('kpi-pessoal-tarefas').textContent = state.personalTasks.length;
       document.getElementById('kpi-pessoal-concluidas').textContent = doneCount;
+      document.getElementById('kpi-pessoal-pendentes').textContent = state.personalTasks.length - doneCount;
+      document.getElementById('kpi-pessoal-com-prazo').textContent = state.personalTasks.filter(t => !t.done && t.prazo).length;
+      document.getElementById('kpi-pessoal-notas').textContent = state.personalNotes.length;
 
-      const filteredTasks = taskCatFilter
-        ? state.personalTasks.filter(t => (t.categoria || 'Pessoal') === taskCatFilter)
-        : state.personalTasks;
+      const filteredTasks = state.personalTasks
+        .filter(t => {
+          if (taskCatFilter && (t.categoria || 'Pessoal') !== taskCatFilter) return false;
+          if (taskStatusFilter === 'pendentes' && t.done) return false;
+          if (taskStatusFilter === 'concluidas' && !t.done) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (a.prazo && b.prazo) return a.prazo.localeCompare(b.prazo);
+          if (a.prazo && !b.prazo) return -1;
+          if (!a.prazo && b.prazo) return 1;
+          return 0;
+        });
 
       if (filteredTasks.length === 0) {
-        tList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhuma tarefa encontrada nesta categoria.</p>`;
+        tList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhuma tarefa encontrada.</p>`;
       } else {
-        tList.innerHTML = filteredTasks.map(t => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-50">
-            <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
-              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="togglePersonalTask('${t.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
-              <span class="text-sm truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${t.titulo}</span>
-            </label>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${personalCatBadge(t.categoria || 'Pessoal')}
-              <button onclick="deletePersonalTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Remover">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `).join('');
-      }
+        tList.innerHTML = filteredTasks.map(t => {
+          const dLeft = t.prazo ? daysUntil(t.prazo) : null;
+          const isLate = !t.done && dLeft !== null && dLeft < 0;
+          const isToday = !t.done && dLeft === 0;
+          const prazoBadge = t.prazo ? `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${isLate ? 'bg-rose-100 text-rose-700' : isToday ? 'bg-amber-100 text-amber-800' : 'bg-slate-200/70 text-slate-600'}">
+              <i data-lucide="calendar" class="w-3 h-3"></i>
+              ${formatDateBR(t.prazo)}${isLate ? ' (atrasada)' : isToday ? ' (hoje)' : ''}
+            </span>
+          ` : '';
 
-      const receitas = state.personalFinances.filter(f => f.tipo === 'receita').reduce((a, b) => a + Number(b.val), 0);
-      const despesas = state.personalFinances.filter(f => f.tipo === 'despesa').reduce((a, b) => a + Number(b.val), 0);
-      const saldo = receitas - despesas;
-
-      document.getElementById('kpi-pessoal-rec').textContent = formatBRL(receitas);
-      document.getElementById('kpi-pessoal-desp').textContent = formatBRL(despesas);
-      const saldoEl = document.getElementById('kpi-pessoal-saldo');
-      saldoEl.textContent = formatBRL(saldo);
-      saldoEl.className = `text-2xl font-extrabold ${saldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-
-      const filteredFin = finCatFilter
-        ? state.personalFinances.filter(f => (f.categoria || 'Outros') === finCatFilter)
-        : state.personalFinances;
-
-      if (filteredFin.length === 0) {
-        fList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum lançamento encontrado nesta categoria.</p>`;
-      } else {
-        fList.innerHTML = filteredFin.map(f => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70">
-            <div class="min-w-0">
-              <p class="text-sm font-medium text-slate-800 truncate">${f.desc}</p>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="text-[10px] font-bold uppercase ${f.tipo === 'receita' ? 'text-emerald-600' : 'text-rose-600'}">${f.tipo}</span>
-                ${personalCatBadge(f.categoria || 'Outros')}
+          return `
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-50">
+              <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="togglePersonalTask('${t.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                <span class="text-sm truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${t.titulo}</span>
+              </label>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${prazoBadge}
+                ${personalCatBadge(t.categoria || 'Pessoal')}
+                <button onclick="editPersonalTask('${t.id}')" class="p-1 text-slate-400 hover:text-sst-dark rounded-lg" title="Editar">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deletePersonalTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Remover">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-bold ${f.tipo === 'receita' ? 'text-emerald-600' : 'text-rose-600'}">${f.tipo === 'receita' ? '+' : '-'} ${formatBRL(f.val)}</span>
-              <button onclick="deletePersonalFinance('${f.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Remover">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
-      // Anotações
       const nList = document.getElementById('pessoal-notas-list');
       if (nList) {
-        const filteredNotes = notaCatFilter
-          ? state.personalNotes.filter(n => (n.categoria || 'Pessoal') === notaCatFilter)
-          : state.personalNotes;
+        const filteredNotes = state.personalNotes
+          .filter(n => {
+            if (notaCatFilter && (n.categoria || 'Pessoal') !== notaCatFilter) return false;
+            if (notaSearch && !(n.titulo || '').toLowerCase().includes(notaSearch) && !(n.texto || '').toLowerCase().includes(notaSearch)) return false;
+            return true;
+          })
+          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
         if (filteredNotes.length === 0) {
-          nList.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">Nenhuma anotação encontrada nesta categoria.</div>`;
+          nList.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">Nenhuma anotação encontrada.</div>`;
         } else {
           nList.innerHTML = filteredNotes.map(n => `
-            <div class="p-4 rounded-xl border border-amber-200/80 bg-amber-50/40 flex flex-col justify-between gap-3">
+            <div class="p-4 rounded-xl border ${n.pinned ? 'border-amber-400 bg-amber-50/80 ring-1 ring-amber-300/60' : 'border-amber-200/80 bg-amber-50/40'} flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-1.5">
-                  ${personalCatBadge(n.categoria || 'Pessoal')}
+                  <div class="flex items-center gap-1.5">
+                    ${personalCatBadge(n.categoria || 'Pessoal')}
+                    ${n.pinned ? `<span class="text-[10px] font-bold text-amber-700 inline-flex items-center gap-0.5"><i data-lucide="pin" class="w-3 h-3"></i>Fixada</span>` : ''}
+                  </div>
                   <span class="text-[10px] text-slate-400 whitespace-nowrap">${n.updatedAt || ''}</span>
                 </div>
                 <h4 class="font-bold text-slate-800 text-sm leading-snug mb-1">${n.titulo}</h4>
                 <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${n.texto}</p>
               </div>
               <div class="flex items-center justify-end gap-1 pt-2 border-t border-amber-200/50">
+                <button onclick="togglePinPersonalNote('${n.id}')" class="p-1 ${n.pinned ? 'text-amber-600' : 'text-slate-400 hover:text-amber-600'} rounded-lg" title="${n.pinned ? 'Desafixar' : 'Fixar no topo'}">
+                  <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                </button>
                 <button onclick="editPersonalNote('${n.id}')" class="px-2.5 py-1 text-[11px] font-semibold text-amber-800 bg-amber-100/80 hover:bg-amber-200/70 rounded-lg transition-colors">Editar</button>
                 <button onclick="deletePersonalNote('${n.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Excluir nota">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -2518,43 +2797,81 @@
 
     window.addPersonalTask = (e) => {
       e.preventDefault();
+      const editId = document.getElementById('pessoal-task-edit-id').value;
       const input = document.getElementById('pessoal-task-input');
       const categoria = document.getElementById('pessoal-task-cat').value;
+      const prazoInput = document.getElementById('pessoal-task-prazo');
       const titulo = input.value.trim();
       if (!titulo) return;
-      state.personalTasks.unshift({ id: 'pt_' + Date.now(), titulo, categoria, done: false });
+
+      if (editId) {
+        const idx = state.personalTasks.findIndex(x => x.id === editId);
+        if (idx > -1) state.personalTasks[idx] = { ...state.personalTasks[idx], titulo, categoria, prazo: prazoInput.value || '' };
+        document.getElementById('pessoal-task-edit-id').value = '';
+        document.getElementById('btn-save-pessoal-task').textContent = 'Adicionar';
+        document.getElementById('btn-cancel-pessoal-task').classList.add('hidden');
+        showToast('Tarefa pessoal atualizada!');
+      } else {
+        state.personalTasks.unshift({ id: 'pt_' + Date.now(), titulo, categoria, prazo: prazoInput.value || '', done: false });
+        showToast('Tarefa pessoal adicionada!');
+      }
       input.value = '';
+      prazoInput.value = '';
+      saveLocal();
       renderPersonal();
-      showToast('Tarefa pessoal adicionada!');
+      renderCalendar();
+    };
+
+    window.editPersonalTask = (id) => {
+      const t = state.personalTasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('pessoal-task-edit-id').value = t.id;
+      document.getElementById('pessoal-task-input').value = t.titulo;
+      document.getElementById('pessoal-task-cat').value = t.categoria || 'Pessoal';
+      document.getElementById('pessoal-task-prazo').value = t.prazo || '';
+      document.getElementById('btn-save-pessoal-task').textContent = 'Atualizar';
+      document.getElementById('btn-cancel-pessoal-task').classList.remove('hidden');
+      document.getElementById('pessoal-task-input').focus();
+    };
+
+    window.cancelEditPersonalTask = () => {
+      document.getElementById('pessoal-task-edit-id').value = '';
+      document.getElementById('pessoal-task-input').value = '';
+      document.getElementById('pessoal-task-prazo').value = '';
+      document.getElementById('btn-save-pessoal-task').textContent = 'Adicionar';
+      document.getElementById('btn-cancel-pessoal-task').classList.add('hidden');
+    };
+
+    window.clearCompletedPersonalTasks = () => {
+      const completed = state.personalTasks.filter(t => t.done).length;
+      if (completed === 0) return showToast('Nenhuma tarefa concluída para limpar.');
+      state.personalTasks = state.personalTasks.filter(t => !t.done);
+      saveLocal();
+      renderPersonal();
+      renderCalendar();
+      showToast(`${completed} tarefa(s) concluída(s) removida(s).`);
     };
 
     window.togglePersonalTask = (id) => {
       const t = state.personalTasks.find(x => x.id === id);
       if (t) t.done = !t.done;
+      saveLocal();
       renderPersonal();
+      renderCalendar();
     };
 
     window.deletePersonalTask = (id) => {
       state.personalTasks = state.personalTasks.filter(x => x.id !== id);
+      saveLocal();
       renderPersonal();
+      renderCalendar();
     };
 
-    window.addPersonalFinance = (e) => {
-      e.preventDefault();
-      const desc = document.getElementById('pessoal-fin-desc').value.trim();
-      const val = parseFloat(document.getElementById('pessoal-fin-val').value);
-      const categoria = document.getElementById('pessoal-fin-cat').value;
-      const tipo = document.getElementById('pessoal-fin-tipo').value;
-      if (!desc || isNaN(val) || val <= 0) return;
-      state.personalFinances.unshift({ id: 'pf_' + Date.now(), desc, val, categoria, tipo });
-      document.getElementById('pessoal-fin-desc').value = '';
-      document.getElementById('pessoal-fin-val').value = '';
-      renderPersonal();
-      showToast('Lançamento registrado!');
-    };
-
-    window.deletePersonalFinance = (id) => {
-      state.personalFinances = state.personalFinances.filter(x => x.id !== id);
+    window.togglePinPersonalNote = (id) => {
+      const n = state.personalNotes.find(x => x.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      saveLocal();
       renderPersonal();
     };
 
@@ -2576,6 +2893,7 @@
         showToast('Anotação salva!');
       }
       cancelEditPersonalNote();
+      saveLocal();
       renderPersonal();
     };
 
@@ -2599,12 +2917,12 @@
     };
 
     window.deletePersonalNote = (id) => {
-      state.personalNotes = state.personalNotes.filter(n => n.id !== id);
+      state.personalNotes = state.personalNotes.filter(x => x.id !== id);
+      saveLocal();
       renderPersonal();
       showToast('Anotação removida.');
     };
 
-    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       initApp();
       lucide.createIcons();
