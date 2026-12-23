@@ -648,7 +648,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">CNPJ *</label>
-            <input id="client-cnpj" type="text" required placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <div class="flex gap-1.5">
+              <input id="client-cnpj" type="text" required maxlength="18" oninput="handleCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+              <button type="button" id="btn-fetch-cnpj" onclick="fetchCnpjData()" title="Buscar dados do CNPJ" class="px-3 py-2.5 bg-sst-soft hover:bg-blue-100 text-sst-dark rounded-xl transition-colors shrink-0 flex items-center justify-center">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p id="cnpj-status" class="text-[11px] text-slate-500 mt-1 hidden"></p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Grau de Risco (NR-04) *</label>
@@ -690,12 +696,13 @@
   <div id="modal-team" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto">
       <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-800">Adicionar Membro da Equipe</h3>
+        <h3 id="modal-team-title" class="text-lg font-bold text-slate-800">Adicionar Membro da Equipe</h3>
         <button onclick="closeModal('modal-team')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="form-team" onsubmit="saveTeamMember(event)" class="p-5 space-y-4">
+        <input type="hidden" id="team-id" />
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nome Completo *</label>
           <input id="team-nome" type="text" required placeholder="Ex: Carlos Eduardo" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
@@ -1789,6 +1796,11 @@
     window.openClientModal = (id = '') => {
       document.getElementById('form-client').reset();
       document.getElementById('client-id').value = id;
+      const statusEl = document.getElementById('cnpj-status');
+      if (statusEl) {
+        statusEl.classList.add('hidden');
+        statusEl.textContent = '';
+      }
       if (id) {
         const c = state.clients.find(x => x.id === id);
         if (!c) return;
@@ -1804,6 +1816,71 @@
         document.getElementById('modal-client-title').textContent = 'Novo Cliente';
       }
       openModal('modal-client');
+    };
+
+    // Máscara de CNPJ e disparo automático ao completar 14 dígitos
+    window.handleCnpjInput = (input) => {
+      let v = input.value.replace(/\D/g, '').slice(0, 14);
+      v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+      v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+      v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+      v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      input.value = v;
+
+      if (v.replace(/\D/g, '').length === 14) {
+        window.fetchCnpjData();
+      }
+    };
+
+    // Consulta pública gratuita de CNPJ via BrasilAPI
+    window.fetchCnpjData = async () => {
+      const rawCnpj = document.getElementById('client-cnpj').value.replace(/\D/g, '');
+      const statusEl = document.getElementById('cnpj-status');
+      const btn = document.getElementById('btn-fetch-cnpj');
+
+      if (rawCnpj.length !== 14) {
+        statusEl.textContent = 'Digite os 14 dígitos do CNPJ para buscar.';
+        statusEl.className = 'text-[11px] text-amber-600 mt-1';
+        return;
+      }
+
+      statusEl.textContent = 'Buscando informações na Receita...';
+      statusEl.className = 'text-[11px] text-sst-dark mt-1 font-medium';
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${rawCnpj}`);
+        if (!resp.ok) throw new Error('CNPJ não encontrado');
+        const d = await resp.json();
+
+        document.getElementById('client-razao').value = d.razao_social || d.nome_fantasia || '';
+        const endParts = [
+          d.logradouro ? `${d.descricao_tipo_de_logradouro ? d.descricao_tipo_de_logradouro + ' ' : ''}${d.logradouro}` : '',
+          d.numero ? `nº ${d.numero}` : '',
+          d.complemento || '',
+          d.bairro || '',
+          d.municipio && d.uf ? `${d.municipio} - ${d.uf}` : (d.municipio || d.uf || '')
+        ].filter(Boolean);
+        if (endParts.length) {
+          document.getElementById('client-endereco').value = endParts.join(', ');
+        }
+        if (d.ddd_telefone_1) {
+          document.getElementById('client-telefone').value = d.ddd_telefone_1;
+        }
+        if (d.email) {
+          document.getElementById('client-email').value = d.email;
+        }
+
+        statusEl.textContent = 'Dados preenchidos automaticamente!';
+        statusEl.className = 'text-[11px] text-emerald-600 mt-1 font-medium';
+        showToast('Dados do CNPJ carregados!');
+      } catch (err) {
+        console.error('Erro ao consultar CNPJ:', err);
+        statusEl.textContent = 'Não foi possível consultar este CNPJ automaticamente.';
+        statusEl.className = 'text-[11px] text-rose-600 mt-1';
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     window.saveClient = async (e) => {
@@ -1845,27 +1922,48 @@
         const initials = (t.nome || 'U').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
         const tasksCount = state.tasks.filter(x => x.responsavelId === t.id && x.status !== 'Concluído').length;
         return `
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-sst-dark text-white font-bold flex items-center justify-center shrink-0 text-base">${initials}</div>
-            <div class="min-w-0 flex-1">
-              <h4 class="font-bold text-slate-800 truncate">${t.nome}</h4>
-              <p class="text-xs font-semibold text-sst-dark">${t.cargo}</p>
-              <p class="text-xs text-slate-500 mt-1 font-mono">${t.registro}</p>
-              <p class="text-xs text-slate-500 mt-0.5 truncate">${t.email}</p>
-              <span class="inline-block mt-2.5 text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">${tasksCount} tarefa(s) ativa(s)</span>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-sst-dark text-white font-bold flex items-center justify-center shrink-0 text-base">${initials}</div>
+              <div class="min-w-0 flex-1">
+                <h4 class="font-bold text-slate-800 truncate">${t.nome}</h4>
+                <p class="text-xs font-semibold text-sst-dark">${t.cargo}</p>
+                <p class="text-xs text-slate-500 mt-1 font-mono">${t.registro}</p>
+                <p class="text-xs text-slate-500 mt-0.5 truncate">${t.email}</p>
+                <span class="inline-block mt-2.5 text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">${tasksCount} tarefa(s) ativa(s)</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 pt-3 border-t border-slate-100">
+              <button onclick="openTeamModal('${t.id}')" class="px-3 py-1.5 text-xs font-semibold text-sst-dark bg-sst-soft hover:bg-blue-100 rounded-lg transition-colors">Editar</button>
+              <button onclick="deleteTeamMember('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Excluir membro">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    window.openTeamModal = () => {
+    window.openTeamModal = (id = '') => {
       document.getElementById('form-team').reset();
+      document.getElementById('team-id').value = id;
+      if (id) {
+        const t = state.team.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('modal-team-title').textContent = 'Editar Membro da Equipe';
+        document.getElementById('team-nome').value = t.nome || '';
+        document.getElementById('team-email').value = t.email || '';
+        document.getElementById('team-cargo').value = t.cargo || 'Técnico de Segurança';
+        document.getElementById('team-registro').value = t.registro || '';
+      } else {
+        document.getElementById('modal-team-title').textContent = 'Adicionar Membro da Equipe';
+      }
       openModal('modal-team');
     };
 
     window.saveTeamMember = async (e) => {
       e.preventDefault();
+      const id = document.getElementById('team-id').value;
       const data = {
         nome: document.getElementById('team-nome').value.trim(),
         email: document.getElementById('team-email').value.trim(),
@@ -1873,13 +1971,31 @@
         registro: document.getElementById('team-registro').value.trim()
       };
       if (state.user) {
-        await addDoc(colRef('sst_team'), data);
+        if (id) await updateDoc(docRef('sst_team', id), data);
+        else await addDoc(colRef('sst_team'), data);
       } else {
-        state.team.push({ id: 'e_' + Date.now(), ...data });
+        if (id) {
+          const idx = state.team.findIndex(x => x.id === id);
+          if (idx > -1) state.team[idx] = { id, ...data };
+        } else {
+          state.team.push({ id: 'e_' + Date.now(), ...data });
+        }
         renderAll();
       }
       closeModal('modal-team');
-      showToast('Membro adicionado à equipe!');
+      showToast(id ? 'Membro atualizado!' : 'Membro adicionado à equipe!');
+    };
+
+    window.deleteTeamMember = (id) => {
+      openConfirm('Excluir membro da equipe?', 'As tarefas e projetos vinculados permanecerão salvos, mas ficarão sem responsável atribuído.', async () => {
+        if (state.user) {
+          await deleteDoc(docRef('sst_team', id));
+        } else {
+          state.team = state.team.filter(t => t.id !== id);
+          renderAll();
+        }
+        showToast('Membro removido da equipe.');
+      });
     };
 
     // ================= INSPEÇÕES & ASSINATURA DIGITAL =================
