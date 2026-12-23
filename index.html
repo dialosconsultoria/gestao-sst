@@ -642,7 +642,7 @@
       <form id="form-client" onsubmit="saveClient(event)" class="p-5 space-y-4">
         <input type="hidden" id="client-id" />
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Razão Social *</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Razão Social / Nome Fantasia *</label>
           <input id="client-razao" type="text" required placeholder="Ex: Metalúrgica Silva LTDA" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1818,7 +1818,7 @@
       openModal('modal-client');
     };
 
-    // Máscara de CNPJ e disparo automático ao completar 14 dígitos
+    // Máscara automática de CNPJ e disparo da consulta ao completar 14 dígitos
     window.handleCnpjInput = (input) => {
       let v = input.value.replace(/\D/g, '').slice(0, 14);
       v = v.replace(/^(\d{2})(\d)/, '$1.$2');
@@ -1826,13 +1826,12 @@
       v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
       v = v.replace(/(\d{4})(\d)/, '$1-$2');
       input.value = v;
-
       if (v.replace(/\D/g, '').length === 14) {
         window.fetchCnpjData();
       }
     };
 
-    // Consulta pública gratuita de CNPJ via BrasilAPI
+    // Consulta pública gratuita de CNPJ (BrasilAPI com fallback para publica.cnpj.ws)
     window.fetchCnpjData = async () => {
       const rawCnpj = document.getElementById('client-cnpj').value.replace(/\D/g, '');
       const statusEl = document.getElementById('cnpj-status');
@@ -1849,27 +1848,55 @@
       btn.disabled = true;
 
       try {
-        const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${rawCnpj}`);
-        if (!resp.ok) throw new Error('CNPJ não encontrado');
-        const d = await resp.json();
+        let razao = '';
+        let endereco = '';
+        let telefone = '';
+        let email = '';
 
-        document.getElementById('client-razao').value = d.razao_social || d.nome_fantasia || '';
-        const endParts = [
-          d.logradouro ? `${d.descricao_tipo_de_logradouro ? d.descricao_tipo_de_logradouro + ' ' : ''}${d.logradouro}` : '',
-          d.numero ? `nº ${d.numero}` : '',
-          d.complemento || '',
-          d.bairro || '',
-          d.municipio && d.uf ? `${d.municipio} - ${d.uf}` : (d.municipio || d.uf || '')
-        ].filter(Boolean);
-        if (endParts.length) {
-          document.getElementById('client-endereco').value = endParts.join(', ');
+        // 1. Tentativa via BrasilAPI
+        try {
+          const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${rawCnpj}`);
+          if (resp.ok) {
+            const d = await resp.json();
+            razao = d.razao_social || d.nome_fantasia || '';
+            const endParts = [
+              d.logradouro ? `${d.descricao_tipo_de_logradouro ? d.descricao_tipo_de_logradouro + ' ' : ''}${d.logradouro}` : '',
+              d.numero ? `nº ${d.numero}` : '',
+              d.complemento || '',
+              d.bairro || '',
+              d.municipio && d.uf ? `${d.municipio} - ${d.uf}` : (d.municipio || d.uf || '')
+            ].filter(Boolean);
+            endereco = endParts.join(', ');
+            telefone = d.ddd_telefone_1 || '';
+            email = d.email || '';
+          }
+        } catch (e) {
+          console.warn('BrasilAPI falhou, tentando alternativa...', e);
         }
-        if (d.ddd_telefone_1) {
-          document.getElementById('client-telefone').value = d.ddd_telefone_1;
+
+        // 2. Fallback via publica.cnpj.ws se não retornou Razão Social
+        if (!razao) {
+          const resp2 = await fetch(`https://publica.cnpj.ws/cnpj/${rawCnpj}`);
+          if (!resp2.ok) throw new Error('CNPJ não encontrado nas bases públicas');
+          const d2 = await resp2.json();
+          const est = d2.estabelecimento || {};
+          razao = d2.razao_social || est.nome_fantasia || '';
+          const endParts2 = [
+            est.tipo_logradouro && est.logradouro ? `${est.tipo_logradouro} ${est.logradouro}` : (est.logradouro || ''),
+            est.numero ? `nº ${est.numero}` : '',
+            est.complemento || '',
+            est.bairro || '',
+            est.cidade && est.estado ? `${est.cidade.nome} - ${est.estado.sigla}` : ''
+          ].filter(Boolean);
+          endereco = endParts2.join(', ');
+          telefone = est.ddd1 && est.telefone1 ? `(${est.ddd1}) ${est.telefone1}` : '';
+          email = est.email || '';
         }
-        if (d.email) {
-          document.getElementById('client-email').value = d.email;
-        }
+
+        document.getElementById('client-razao').value = razao;
+        if (endereco) document.getElementById('client-endereco').value = endereco;
+        if (telefone) document.getElementById('client-telefone').value = telefone;
+        if (email) document.getElementById('client-email').value = email;
 
         statusEl.textContent = 'Dados preenchidos automaticamente!';
         statusEl.className = 'text-[11px] text-emerald-600 mt-1 font-medium';
