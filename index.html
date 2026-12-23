@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SST Pro - Gestão de Tarefas em Segurança do Trabalho</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            sst: {
+              dark: '#1F4E78',
+              darker: '#163A5A',
+              light: '#2D6DA3',
+              soft: '#EBF2F7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .kanban-col.drag-over {
+      background-color: #e0eef9;
+      border-color: #1F4E78;
+      border-style: dashed;
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Container Principal -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Backdrop Mobile Sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden md:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Barra Lateral (Sidebar) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-sst-dark text-white transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out flex flex-col shadow-xl">
+      <!-- Logo / Cabeçalho -->
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shadow-inner">
+            <i data-lucide="shield-check" class="w-6 h-6 text-emerald-300"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight tracking-tight">SST Pro</h1>
+            <p class="text-xs text-blue-200">Gestão de Consultoria</p>
+          </div>
+        </div>
+        <button class="md:hidden p-1.5 rounded-lg hover:bg-white/10" onclick="toggleSidebar(false)" aria-label="Fechar menu">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Menu de Navegação -->
+      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-white/15 text-white">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-tab="projetos" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
+          <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+          <span>Projetos</span>
+        </button>
+        <button data-tab="tarefas" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
+          <i data-lucide="kanban-square" class="w-5 h-5"></i>
+          <span>Tarefas & Kanban</span>
+        </button>
+        <button data-tab="inspecoes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
+          <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          <span>Inspeções em Campo</span>
+        </button>
+        <button data-tab="clientes" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
+          <i data-lucide="building-2" class="w-5 h-5"></i>
+          <span>Clientes (Empresas)</span>
+        </button>
+        <button data-tab="equipe" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span>Equipe Técnica</span>
+        </button>
+      </nav>
+
+      <!-- Status de Sincronização -->
+      <div class="p-4 border-t border-white/10">
+        <div class="bg-sst-darker/80 rounded-xl p-3 flex items-center gap-2.5 text-xs">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <div class="flex-1 min-w-0">
+            <p id="sync-text" class="font-medium text-blue-100 truncate">Conectando...</p>
+            <p class="text-[10px] text-blue-300/80">Salvo automaticamente</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar Mobile / Desktop -->
+      <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow-sm">
+        <div class="flex items-center gap-3">
+          <button class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" onclick="toggleSidebar(true)" aria-label="Abrir menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-800">Dashboard</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Visão geral das operações de Segurança do Trabalho</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openTaskModal()" class="inline-flex items-center gap-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Nova Tarefa</span>
+            <span class="sm:hidden">Tarefa</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Área das Views -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ================= VIEW: DASHBOARD ================= -->
+        <section id="view-dashboard" class="tab-view space-y-6">
+          <!-- KPIs -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Projetos Ativos</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-sst-dark flex items-center justify-center">
+                  <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-projetos" class="text-2xl sm:text-3xl font-extrabold text-sst-dark">0</p>
+              <p class="text-xs text-slate-500 mt-1">Progresso médio: <span id="kpi-progresso-medio" class="font-semibold text-slate-700">0%</span></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tarefas Pendentes</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-pendentes" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</p>
+              <p class="text-xs text-slate-500 mt-1"><span id="kpi-urgentes" class="text-rose-600 font-semibold">0</span> urgente(s) / prazo próximo</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tarefas Concluídas</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-concluidas" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</p>
+              <p class="text-xs text-slate-500 mt-1">De <span id="kpi-total">0</span> registradas</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Inspeções</span>
+                <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-inspecoes" class="text-2xl sm:text-3xl font-extrabold text-sky-600">0</p>
+              <p class="text-xs text-slate-500 mt-1">Evidências registradas</p>
+            </div>
+          </div>
+
+          <!-- Gráficos e Projetos em Destaque -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Distribuição por Tipo -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h3 class="font-bold text-slate-800">Resumo de Tarefas por Tipo (SST)</h3>
+                  <p class="text-xs text-slate-500">Distribuição entre documentos, treinamentos, eSocial e visitas</p>
+                </div>
+              </div>
+              <div id="chart-tipos" class="space-y-4">
+                <!-- Preenchido via JS -->
+              </div>
+            </div>
+
+            <!-- Projetos em Destaque -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-800">Projetos em Destaque</h3>
+                  <p class="text-xs text-slate-500">Acompanhamento de entregas</p>
+                </div>
+                <i data-lucide="folder-kanban" class="w-5 h-5 text-sst-dark"></i>
+              </div>
+              <div id="dashboard-projetos" class="space-y-3 flex-1 overflow-y-auto max-h-80 pr-1">
+                <!-- Preenchido via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Alertas de Vencimento / Urgentes -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800">Atenção aos Prazos</h3>
+                <p class="text-xs text-slate-500">Tarefas urgentes ou próximas do vencimento</p>
+              </div>
+              <i data-lucide="bell-ring" class="w-5 h-5 text-rose-500"></i>
+            </div>
+            <div id="dashboard-alertas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: PROJETOS ================= -->
+        <section id="view-projetos" class="tab-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div>
+              <h3 class="font-bold text-slate-800 text-lg">Projetos de Consultoria SST</h3>
+              <p class="text-xs sm:text-sm text-slate-500">Agrupe tarefas em projetos e acompanhe o progresso automático (%) de cada entrega.</p>
+            </div>
+            <button onclick="openProjectModal()" class="inline-flex items-center justify-center gap-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Novo Projeto
+            </button>
+          </div>
+
+          <!-- Filtros de Projetos -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="filter-proj-search" type="text" placeholder="Buscar por código ou nome..." oninput="renderProjects()" class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20 focus:border-sst-dark" />
+            </div>
+            <select id="filter-proj-cliente" onchange="renderProjects()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="">Todos os Clientes</option>
+            </select>
+            <select id="filter-proj-status" onchange="renderProjects()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="">Todos os Status</option>
+              <option value="Planejamento">Planejamento</option>
+              <option value="Em Andamento">Em Andamento</option>
+              <option value="Aguardando Cliente">Aguardando Cliente</option>
+              <option value="Concluído">Concluído</option>
+            </select>
+          </div>
+
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Cards de projetos via JS -->
+          </div>
+        </section>
+
+        <!-- ================= VIEW: TAREFAS (KANBAN & TABELA) ================= -->
+        <section id="view-tarefas" class="tab-view hidden space-y-5">
+          <!-- Barra de Controles e Filtros -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <!-- Busca -->
+              <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="filter-search" type="text" placeholder="Buscar tarefa por título ou descrição..." oninput="renderTasks()" class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20 focus:border-sst-dark" />
+              </div>
+
+              <!-- Toggle Kanban / Tabela -->
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                <button id="btn-mode-kanban" onclick="setTaskViewMode('kanban')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-sst-dark shadow-sm transition-all">
+                  <i data-lucide="columns-3" class="w-4 h-4"></i>
+                  Kanban
+                </button>
+                <button id="btn-mode-table" onclick="setTaskViewMode('table')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                  <i data-lucide="table" class="w-4 h-4"></i>
+                  Lista / Tabela
+                </button>
+              </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1">
+              <select id="filter-cliente" onchange="renderTasks()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+                <option value="">Todos os Clientes</option>
+              </select>
+              <select id="filter-projeto" onchange="renderTasks()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+                <option value="">Todos os Projetos</option>
+              </select>
+              <select id="filter-tipo" onchange="renderTasks()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+                <option value="">Todos os Tipos</option>
+                <option value="PGR">PGR</option>
+                <option value="PCMSO">PCMSO</option>
+                <option value="LTCAT">LTCAT</option>
+                <option value="AET">AET</option>
+                <option value="PPP">PPP</option>
+                <option value="Visita Técnica">Visita Técnica</option>
+                <option value="Treinamento">Treinamento</option>
+                <option value="eSocial">eSocial</option>
+                <option value="CIPA">CIPA</option>
+                <option value="Brigada">Brigada</option>
+              </select>
+              <select id="filter-responsavel" onchange="renderTasks()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+                <option value="">Todos os Responsáveis</option>
+              </select>
+              <select id="filter-prioridade" onchange="renderTasks()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+                <option value="">Todas as Prioridades</option>
+                <option value="Baixa">Baixa</option>
+                <option value="Média">Média</option>
+                <option value="Alta">Alta</option>
+                <option value="Urgente">Urgente</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Visualização Kanban -->
+          <div id="tasks-kanban" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+            <!-- Colunas renderizadas via JS -->
+          </div>
+
+          <!-- Visualização Tabela -->
+          <div id="tasks-table" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                    <th class="px-4 py-3.5">Tarefa</th>
+                    <th class="px-4 py-3.5">Cliente</th>
+                    <th class="px-4 py-3.5">Projeto</th>
+                    <th class="px-4 py-3.5">Tipo</th>
+                    <th class="px-4 py-3.5">Responsável</th>
+                    <th class="px-4 py-3.5">Prazo</th>
+                    <th class="px-4 py-3.5">Prioridade</th>
+                    <th class="px-4 py-3.5">Status</th>
+                    <th class="px-4 py-3.5 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tasks-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Linhas via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: INSPEÇÕES EM CAMPO ================= -->
+        <section id="view-inspecoes" class="tab-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div>
+              <h3 class="font-bold text-slate-800 text-lg">Inspeções e Evidências em Campo</h3>
+              <p class="text-xs sm:text-sm text-slate-500">Registre não conformidades, planos de ação 5W2H, fotos e colha a assinatura do cliente.</p>
+            </div>
+            <button onclick="openInspectionModal()" class="inline-flex items-center justify-center gap-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              Nova Inspeção
+            </button>
+          </div>
+
+          <div id="inspections-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Cards de inspeção via JS -->
+          </div>
+        </section>
+
+        <!-- ================= VIEW: CLIENTES ================= -->
+        <section id="view-clientes" class="tab-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div>
+              <h3 class="font-bold text-slate-800 text-lg">Carteira de Clientes (Empresas)</h3>
+              <p class="text-xs sm:text-sm text-slate-500">Gerencie CNPJs, graus de risco e responsáveis de cada empresa atendida.</p>
+            </div>
+            <button onclick="openClientModal()" class="inline-flex items-center justify-center gap-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Novo Cliente
+            </button>
+          </div>
+
+          <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Cards via JS -->
+          </div>
+        </section>
+
+        <!-- ================= VIEW: EQUIPE ================= -->
+        <section id="view-equipe" class="tab-view hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div>
+              <h3 class="font-bold text-slate-800 text-lg">Equipe Técnica</h3>
+              <p class="text-xs sm:text-sm text-slate-500">Técnicos e Engenheiros de Segurança do Trabalho e seus registros (MTE/CREA).</p>
+            </div>
+            <button onclick="openTeamModal()" class="inline-flex items-center justify-center gap-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              Adicionar Membro
+            </button>
+          </div>
+
+          <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Cards via JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAREFA ================= -->
+  <div id="modal-task" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="modal-task-title" class="text-lg font-bold text-slate-800">Nova Tarefa SST</h3>
+        <button onclick="closeModal('modal-task')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-task" onsubmit="saveTask(event)" class="p-5 space-y-4">
+        <input type="hidden" id="task-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Título / Descrição da Tarefa *</label>
+          <input id="task-titulo" type="text" required placeholder="Ex: Elaboração e envio do PGR anual" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20 focus:border-sst-dark" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cliente (Empresa) *</label>
+            <select id="task-cliente" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Projeto Vinculado (Opcional)</label>
+            <select id="task-projeto" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="">Sem projeto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tipo de Serviço *</label>
+            <select id="task-tipo" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="PGR">PGR</option>
+              <option value="PCMSO">PCMSO</option>
+              <option value="LTCAT">LTCAT</option>
+              <option value="AET">AET</option>
+              <option value="PPP">PPP</option>
+              <option value="Visita Técnica">Visita Técnica</option>
+              <option value="Treinamento">Treinamento</option>
+              <option value="eSocial">eSocial</option>
+              <option value="CIPA">CIPA</option>
+              <option value="Brigada">Brigada</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Responsável *</label>
+            <select id="task-responsavel" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Prioridade</label>
+              <select id="task-prioridade" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+                <option value="Baixa">Baixa</option>
+                <option value="Média" selected>Média</option>
+                <option value="Alta">Alta</option>
+                <option value="Urgente">Urgente</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status</label>
+              <select id="task-status" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+                <option value="A Fazer">A Fazer</option>
+                <option value="Em Andamento">Em Andamento</option>
+                <option value="Aguardando Cliente">Aguardando Cliente</option>
+                <option value="Concluído">Concluído</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Início</label>
+              <input id="task-inicio" type="date" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Prazo *</label>
+              <input id="task-prazo" type="date" required class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Observações Técnicas</label>
+          <textarea id="task-obs" rows="3" placeholder="Detalhes adicionais, setor, número de colaboradores, etc." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-task')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Tarefa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PROJETO ================= -->
+  <div id="modal-project" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="modal-project-title" class="text-lg font-bold text-slate-800">Novo Projeto SST</h3>
+        <button onclick="closeModal('modal-project')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-project" onsubmit="saveProject(event)" class="p-5 space-y-4">
+        <input type="hidden" id="project-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Código *</label>
+            <input id="project-codigo" type="text" required placeholder="PRJ-004" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nome do Projeto *</label>
+            <input id="project-nome" type="text" required placeholder="Ex: Implantação PGR + PCMSO" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cliente *</label>
+            <select id="project-cliente" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Responsável Técnico *</label>
+            <select id="project-responsavel" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Data de Início</label>
+            <input id="project-inicio" type="date" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Prazo Final *</label>
+            <input id="project-prazo" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status</label>
+            <select id="project-status" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="Planejamento">Planejamento</option>
+              <option value="Em Andamento" selected>Em Andamento</option>
+              <option value="Aguardando Cliente">Aguardando Cliente</option>
+              <option value="Concluído">Concluído</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Descrição / Escopo</label>
+          <textarea id="project-descricao" rows="3" placeholder="Descreva os entregáveis e escopo técnico do projeto..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-project')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Projeto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DETALHES DO PROJETO ================= -->
+  <div id="modal-project-detail" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div class="p-5 border-b border-slate-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
+        <div>
+          <span id="detail-proj-codigo" class="text-[11px] font-bold font-mono text-sst-dark bg-sst-soft px-2 py-0.5 rounded-md">PRJ-001</span>
+          <h3 id="detail-proj-nome" class="text-lg font-bold text-slate-800 mt-1">Nome do Projeto</h3>
+          <p id="detail-proj-cliente" class="text-xs text-slate-500">Cliente</p>
+        </div>
+        <button onclick="closeModal('modal-project-detail')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5">
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-slate-600">Progresso Geral</span>
+            <span id="detail-proj-pct" class="text-sst-dark font-bold">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="detail-proj-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="detail-proj-desc" class="text-xs text-slate-600 pt-1"></p>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-slate-800">Tarefas Vinculadas (<span id="detail-proj-task-count">0</span>)</h4>
+          <button id="btn-new-task-in-project" class="inline-flex items-center gap-1.5 bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Nova Tarefa neste Projeto
+          </button>
+        </div>
+
+        <div id="detail-proj-tasks" class="space-y-2.5">
+          <!-- Tarefas via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CLIENTE ================= -->
+  <div id="modal-client" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="modal-client-title" class="text-lg font-bold text-slate-800">Novo Cliente</h3>
+        <button onclick="closeModal('modal-client')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-client" onsubmit="saveClient(event)" class="p-5 space-y-4">
+        <input type="hidden" id="client-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Razão Social *</label>
+          <input id="client-razao" type="text" required placeholder="Ex: Metalúrgica Silva LTDA" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">CNPJ *</label>
+            <input id="client-cnpj" type="text" required placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Grau de Risco (NR-04) *</label>
+            <select id="client-risco" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+              <option value="1">Grau 1 (Leve)</option>
+              <option value="2">Grau 2 (Moderado)</option>
+              <option value="3">Grau 3 (Alto)</option>
+              <option value="4">Grau 4 (Crítico)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Endereço</label>
+          <input id="client-endereco" type="text" placeholder="Rua, número, bairro, cidade - UF" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Responsável</label>
+            <input id="client-responsavel" type="text" placeholder="Nome do contato" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Telefone</label>
+            <input id="client-telefone" type="text" placeholder="(00) 00000-0000" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">E-mail</label>
+          <input id="client-email" type="email" placeholder="contato@empresa.com.br" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: EQUIPE ================= -->
+  <div id="modal-team" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-800">Adicionar Membro da Equipe</h3>
+        <button onclick="closeModal('modal-team')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-team" onsubmit="saveTeamMember(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nome Completo *</label>
+          <input id="team-nome" type="text" required placeholder="Ex: Carlos Eduardo" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">E-mail *</label>
+          <input id="team-email" type="email" required placeholder="carlos@consultoriasst.com.br" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cargo *</label>
+          <select id="team-cargo" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
+            <option value="Técnico de Segurança">Técnico de Segurança</option>
+            <option value="Engenheiro de Segurança">Engenheiro de Segurança</option>
+            <option value="Médico do Trabalho">Médico do Trabalho</option>
+            <option value="Coordenador SST">Coordenador SST</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Registro Profissional (MTE / CREA / CRM) *</label>
+          <input id="team-registro" type="text" required placeholder="Ex: MTE 0045123/SE ou CREA 123456-D" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-team')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Membro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INSPEÇÃO EM CAMPO ================= -->
+  <div id="modal-inspection" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 class="text-lg font-bold text-slate-800">Registrar Inspeção e Evidência</h3>
+        <button onclick="closeModal('modal-inspection')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-inspection" onsubmit="saveInspection(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tarefa Vinculada *</label>
+            <select id="insp-tarefa" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Data / Hora *</label>
+            <input id="insp-data" type="datetime-local" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Não Conformidade Identificada *</label>
+          <textarea id="insp-nc" rows="2" required placeholder="Descreva o risco ou desvio encontrado em campo..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Plano de Ação (5W2H) *</label>
+          <textarea id="insp-plano" rows="2" required placeholder="O que fazer, quem fará, onde, quando e como..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
+        </div>
+
+        <!-- Upload de Foto -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Foto da Evidência (Opcional)</label>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              Selecionar / Tirar Foto
+              <input id="insp-foto-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoPreview(event)" />
+            </label>
+            <button type="button" id="btn-remove-photo" onclick="clearPhotoPreview()" class="hidden text-xs text-rose-600 font-semibold hover:underline">Remover foto</button>
+          </div>
+          <img id="insp-foto-preview" class="hidden mt-3 max-h-44 rounded-xl border border-slate-200 object-cover" alt="Pré-visualização da evidência" />
+        </div>
+
+        <!-- Assinatura Digital -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-semibold text-slate-600">Assinatura Digital do Cliente (Use o mouse ou dedo)</label>
+            <button type="button" onclick="clearSignature()" class="text-xs text-sst-dark font-semibold hover:underline">Limpar assinatura</button>
+          </div>
+          <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden touch-none">
+            <canvas id="signature-canvas" class="w-full h-36 cursor-crosshair block"></canvas>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-inspection')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Inspeção</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE CONFIRMAÇÃO CUSTOM ================= -->
+  <div id="modal-confirm" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h4 id="confirm-title" class="text-lg font-bold text-slate-800">Confirmar exclusão</h4>
+        <p id="confirm-desc" class="text-sm text-slate-500 mt-1">Essa ação não poderá ser desfeita.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancelar</button>
+        <button id="btn-confirm-action" class="flex-1 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transition-all">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Ação realizada!</span>
+  </div>
+
+  <!-- ================= SCRIPT PRINCIPAL (FIREBASE + LÓGICA) ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Estado em memória
+    const state = {
+      tasks: [],
+      projects: [],
+      clients: [],
+      team: [],
+      inspections: [],
+      taskViewMode: 'kanban',
+      currentTab: 'dashboard',
+      dbReady: false,
+      user: null,
+      photoDataUrl: '',
+      signatureDirty: false,
+      confirmCallback: null
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sst-pro-app';
+    let db = null;
+    let auth = null;
+
+    // Helpers de coleção (Caminho estrito conforme regras)
+    const colRef = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+    const docRef = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
+    // Formatação de data relativa para seed
+    const addDaysISO = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    };
+
+    // Inicialização Firebase + Seed inicial
+    async function initApp() {
+      try {
+        if (typeof __firebase_config !== 'undefined') {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          state.user = auth.currentUser;
+          await seedInitialDataIfEmpty();
+          attachListeners();
+          updateSyncStatus(true, 'Sincronizado');
+        } else {
+          // Fallback caso não haja config externa no preview
+          loadLocalFallbackSeed();
+          updateSyncStatus(false, 'Modo Demonstração');
+        }
+      } catch (err) {
+        console.error('Erro ao inicializar Firebase:', err);
+        loadLocalFallbackSeed();
+        updateSyncStatus(false, 'Modo Demonstração');
+      }
+      renderAll();
+    }
+
+    function updateSyncStatus(ok, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      if (dot && label) {
+        dot.className = `w-2.5 h-2.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}`;
+        label.textContent = text;
+      }
+    }
+
+    function loadLocalFallbackSeed() {
+      state.clients = [
+        { id: 'c1', razaoSocial: 'Metalúrgica Silva LTDA', cnpj: '12.345.678/0001-90', grauRisco: 3, endereco: 'Av. Industrial, 1200 - Distrito Industrial', responsavel: 'Roberto Silva', telefone: '(79) 99912-3456', email: 'rh@metalurgicasilva.com.br' },
+        { id: 'c2', razaoSocial: 'Supermercado Bom Preço', cnpj: '98.765.432/0001-10', grauRisco: 2, endereco: 'Rua Central, 450 - Centro', responsavel: 'Mariana Souza', telefone: '(79) 99876-5432', email: 'gerencia@bompreco.com.br' }
+      ];
+      state.team = [
+        { id: 'e1', nome: 'João Pereira', email: 'joao@consultoriasst.com.br', cargo: 'Técnico de Segurança', registro: 'MTE 0001234' },
+        { id: 'e2', nome: 'Ana Costa', email: 'ana@consultoriasst.com.br', cargo: 'Engenheiro de Segurança', registro: 'CREA 0005678' }
+      ];
+      state.projects = [
+        { id: 'p1', codigo: 'PRJ-001', nome: 'Renovação PGR/PCMSO 2027', clienteId: 'c1', responsavelId: 'e2', dataInicio: addDaysISO(-10), prazo: addDaysISO(20), status: 'Em Andamento', descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.' },
+        { id: 'p2', codigo: 'PRJ-002', nome: 'Adequação NR-35 e Treinamentos', clienteId: 'c1', responsavelId: 'e1', dataInicio: addDaysISO(-5), prazo: addDaysISO(30), status: 'Em Andamento', descricao: 'Inspeção de linhas de vida e reciclagem da equipe de manutenção.' },
+        { id: 'p3', codigo: 'PRJ-003', nome: 'Gestão eSocial SST', clienteId: 'c2', responsavelId: 'e1', dataInicio: addDaysISO(-15), prazo: addDaysISO(12), status: 'Aguardando Cliente', descricao: 'Fechamento e transmissão dos eventos S-2210, S-2220 e S-2240.' }
+      ];
+      state.tasks = [
+        { id: 't1', titulo: 'Levantamento de Riscos no Setor de Solda', clienteId: 'c1', projetoId: 'p1', tipo: 'PGR', responsavelId: 'e2', dataInicio: addDaysISO(-8), prazo: addDaysISO(-2), status: 'Concluído', prioridade: 'Alta', observacoes: 'Coleta de ruído e fumos metálicos concluída.' },
+        { id: 't2', titulo: 'Renovação Anual do PGR e Inventário de Riscos', clienteId: 'c1', projetoId: 'p1', tipo: 'PGR', responsavelId: 'e2', dataInicio: addDaysISO(-5), prazo: addDaysISO(3), status: 'Em Andamento', prioridade: 'Urgente', observacoes: 'Revisar medições de ruído no setor de solda e caldeiraria.' },
+        { id: 't3', titulo: 'Treinamento NR-35 (Trabalho em Altura)', clienteId: 'c1', projetoId: 'p2', tipo: 'Treinamento', responsavelId: 'e1', dataInicio: addDaysISO(-2), prazo: addDaysISO(10), status: 'A Fazer', prioridade: 'Alta', observacoes: 'Turma de 12 colaboradores da manutenção.' },
+        { id: 't4', titulo: 'Envio de Evento S-2240 ao eSocial', clienteId: 'c2', projetoId: 'p3', tipo: 'eSocial', responsavelId: 'e1', dataInicio: addDaysISO(-10), prazo: addDaysISO(5), status: 'Aguardando Cliente', prioridade: 'Média', observacoes: 'Aguardando retorno da lista atualizada de funções.' }
+      ];
+      state.inspections = [];
+    }
+
+    async function seedInitialDataIfEmpty() {
+      if (!state.user) return;
+      const snap = await getDocs(colRef('sst_clients'));
+      if (!snap.empty) {
+        const pSnap = await getDocs(colRef('sst_projects'));
+        if (pSnap.empty) {
+          await setDoc(docRef('sst_projects', 'p_prj001'), {
+            codigo: 'PRJ-001',
+            nome: 'Renovação PGR/PCMSO 2027',
+            clienteId: snap.docs[0].id,
+            responsavelId: '',
+            dataInicio: addDaysISO(-10),
+            prazo: addDaysISO(20),
+            status: 'Em Andamento',
+            descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.'
+          });
+        }
+        return;
+      }
+
+      const c1 = 'c_metalurgica_silva';
+      const c2 = 'c_supermercado_bom_preco';
+      await setDoc(docRef('sst_clients', c1), {
+        razaoSocial: 'Metalúrgica Silva LTDA',
+        cnpj: '12.345.678/0001-90',
+        grauRisco: 3,
+        endereco: 'Av. Industrial, 1200 - Distrito Industrial',
+        responsavel: 'Roberto Silva',
+        telefone: '(79) 99912-3456',
+        email: 'rh@metalurgicasilva.com.br'
+      });
+      await setDoc(docRef('sst_clients', c2), {
+        razaoSocial: 'Supermercado Bom Preço',
+        cnpj: '98.765.432/0001-10',
+        grauRisco: 2,
+        endereco: 'Rua Central, 450 - Centro',
+        responsavel: 'Mariana Souza',
+        telefone: '(79) 99876-5432',
+        email: 'gerencia@bompreco.com.br'
+      });
+
+      const e1 = 'e_joao_pereira';
+      const e2 = 'e_ana_costa';
+      await setDoc(docRef('sst_team', e1), {
+        nome: 'João Pereira',
+        email: 'joao@consultoriasst.com.br',
+        cargo: 'Técnico de Segurança',
+        registro: 'MTE 0001234'
+      });
+      await setDoc(docRef('sst_team', e2), {
+        nome: 'Ana Costa',
+        email: 'ana@consultoriasst.com.br',
+        cargo: 'Engenheiro de Segurança',
+        registro: 'CREA 0005678'
+      });
+
+      const p1 = 'p_prj001';
+      const p2 = 'p_prj002';
+      const p3 = 'p_prj003';
+      await setDoc(docRef('sst_projects', p1), {
+        codigo: 'PRJ-001',
+        nome: 'Renovação PGR/PCMSO 2027',
+        clienteId: c1,
+        responsavelId: e2,
+        dataInicio: addDaysISO(-10),
+        prazo: addDaysISO(20),
+        status: 'Em Andamento',
+        descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.'
+      });
+      await setDoc(docRef('sst_projects', p2), {
+        codigo: 'PRJ-002',
+        nome: 'Adequação NR-35 e Treinamentos',
+        clienteId: c1,
+        responsavelId: e1,
+        dataInicio: addDaysISO(-5),
+        prazo: addDaysISO(30),
+        status: 'Em Andamento',
+        descricao: 'Inspeção de linhas de vida e reciclagem da equipe de manutenção.'
+      });
+      await setDoc(docRef('sst_projects', p3), {
+        codigo: 'PRJ-003',
+        nome: 'Gestão eSocial SST',
+        clienteId: c2,
+        responsavelId: e1,
+        dataInicio: addDaysISO(-15),
+        prazo: addDaysISO(12),
+        status: 'Aguardando Cliente',
+        descricao: 'Fechamento e transmissão dos eventos S-2210, S-2220 e S-2240.'
+      });
+
+      await addDoc(colRef('sst_tasks'), {
+        titulo: 'Levantamento de Riscos no Setor de Solda',
+        clienteId: c1,
+        projetoId: p1,
+        tipo: 'PGR',
+        responsavelId: e2,
+        dataInicio: addDaysISO(-8),
+        prazo: addDaysISO(-2),
+        status: 'Concluído',
+        prioridade: 'Alta',
+        observacoes: 'Coleta de ruído e fumos metálicos concluída.'
+      });
+      await addDoc(colRef('sst_tasks'), {
+        titulo: 'Renovação Anual do PGR e Inventário de Riscos',
+        clienteId: c1,
+        projetoId: p1,
+        tipo: 'PGR',
+        responsavelId: e2,
+        dataInicio: addDaysISO(-5),
+        prazo: addDaysISO(3),
+        status: 'Em Andamento',
+        prioridade: 'Urgente',
+        observacoes: 'Revisar medições de ruído no setor de solda e caldeiraria.'
+      });
+      await addDoc(colRef('sst_tasks'), {
+        titulo: 'Treinamento NR-35 (Trabalho em Altura)',
+        clienteId: c1,
+        projetoId: p2,
+        tipo: 'Treinamento',
+        responsavelId: e1,
+        dataInicio: addDaysISO(-2),
+        prazo: addDaysISO(10),
+        status: 'A Fazer',
+        prioridade: 'Alta',
+        observacoes: 'Turma de 12 colaboradores da manutenção.'
+      });
+      await addDoc(colRef('sst_tasks'), {
+        titulo: 'Envio de Evento S-2240 ao eSocial',
+        clienteId: c2,
+        projetoId: p3,
+        tipo: 'eSocial',
+        responsavelId: e1,
+        dataInicio: addDaysISO(-10),
+        prazo: addDaysISO(5),
+        status: 'Aguardando Cliente',
+        prioridade: 'Média',
+        observacoes: 'Aguardando retorno da lista atualizada de funções.'
+      });
+    }
+
+    function attachListeners() {
+      if (!state.user) return;
+      onSnapshot(colRef('sst_clients'), (snap) => {
+        state.clients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.error('Erro clientes:', err));
+
+      onSnapshot(colRef('sst_team'), (snap) => {
+        state.team = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.error('Erro equipe:', err));
+
+      onSnapshot(colRef('sst_projects'), (snap) => {
+        state.projects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.error('Erro projetos:', err));
+
+      onSnapshot(colRef('sst_tasks'), (snap) => {
+        state.tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, (err) => console.error('Erro tarefas:', err));
+
+      onSnapshot(colRef('sst_inspections'), (snap) => {
+        state.inspections = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderDashboard();
+        renderInspections();
+      }, (err) => console.error('Erro inspeções:', err));
+    }
+
+    // Auxiliares
+    const getClientName = (id) => state.clients.find(c => c.id === id)?.razaoSocial || 'Cliente não encontrado';
+    const getTeamName = (id) => state.team.find(t => t.id === id)?.nome || 'Não atribuído';
+    const getProject = (id) => state.projects.find(p => p.id === id);
+    const getProjectLabel = (id) => {
+      const p = getProject(id);
+      return p ? `${p.codigo} - ${p.nome}` : '-';
+    };
+    const getProjectProgress = (projectId) => {
+      const tasks = state.tasks.filter(t => t.projetoId === projectId);
+      if (tasks.length === 0) return { total: 0, done: 0, pct: 0 };
+      const done = tasks.filter(t => t.status === 'Concluído').length;
+      return { total: tasks.length, done, pct: Math.round((done / tasks.length) * 100) };
+    };
+    const daysUntil = (iso) => {
+      if (!iso) return 999;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(iso + 'T00:00:00');
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    };
+    const formatDateBR = (val) => {
+      if (!val) return '-';
+      const datePart = String(val).split('T')[0];
+      const parts = datePart.split('-');
+      if (parts.length !== 3) return val;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    };
+
+    const priorityBadge = (p) => {
+      const map = {
+        'Baixa': 'bg-slate-100 text-slate-600',
+        'Média': 'bg-blue-50 text-blue-700',
+        'Alta': 'bg-amber-50 text-amber-700',
+        'Urgente': 'bg-rose-100 text-rose-700'
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[p] || map['Média']}">${p}</span>`;
+    };
+
+    const statusBadge = (s) => {
+      const map = {
+        'A Fazer': 'bg-slate-100 text-slate-700',
+        'Em Andamento': 'bg-sky-100 text-sky-700',
+        'Aguardando Cliente': 'bg-amber-100 text-amber-800',
+        'Concluído': 'bg-emerald-100 text-emerald-700'
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[s] || map['A Fazer']}">${s}</span>`;
+    };
+
+    // Navegação entre abas
+    const tabMeta = {
+      dashboard: { title: 'Dashboard', subtitle: 'Visão geral das operações de Segurança do Trabalho' },
+      projetos: { title: 'Projetos SST', subtitle: 'Acompanhe escopos, prazos e progresso automático por entregas' },
+      tarefas: { title: 'Tarefas & Kanban', subtitle: 'Acompanhe prazos, responsáveis e status em tempo real' },
+      inspecoes: { title: 'Inspeções em Campo', subtitle: 'Não conformidades, evidências fotográficas e assinatura digital' },
+      clientes: { title: 'Clientes (Empresas)', subtitle: 'Cadastro de empresas, CNPJs e graus de risco NR-04' },
+      equipe: { title: 'Equipe Técnica', subtitle: 'Engenheiros e Técnicos de Segurança do Trabalho' }
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        state.currentTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-white/10 hover:text-white';
+        });
+        btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-white/15 text-white shadow-sm';
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+        document.getElementById(`view-${tab}`).classList.remove('hidden');
+        document.getElementById('page-title').textContent = tabMeta[tab].title;
+        document.getElementById('page-subtitle').textContent = tabMeta[tab].subtitle;
+        toggleSidebar(false);
+        lucide.createIcons();
+      });
+    });
+
+    window.toggleSidebar = (open) => {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    };
+
+    window.showToast = (msg) => {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
+    };
+
+    window.closeModal = (id) => {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openConfirm(title, desc, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      state.confirmCallback = onConfirm;
+      openModal('modal-confirm');
+    }
+
+    window.closeConfirmModal = () => {
+      closeModal('modal-confirm');
+      state.confirmCallback = null;
+    };
+
+    document.getElementById('btn-confirm-action').addEventListener('click', async () => {
+      if (state.confirmCallback) await state.confirmCallback();
+      closeConfirmModal();
+    });
+
+    // ================= RENDERIZAÇÃO GERAL =================
+    function renderAll() {
+      populateSelects();
+      renderDashboard();
+      renderProjects();
+      renderTasks();
+      renderClients();
+      renderTeam();
+      renderInspections();
+      lucide.createIcons();
+    }
+
+    function populateSelects() {
+      const filterC = document.getElementById('filter-cliente');
+      const filterP = document.getElementById('filter-projeto');
+      const filterR = document.getElementById('filter-responsavel');
+      const filterProjC = document.getElementById('filter-proj-cliente');
+
+      const curC = filterC.value;
+      const curP = filterP.value;
+      const curR = filterR.value;
+      const curProjC = filterProjC ? filterProjC.value : '';
+
+      filterC.innerHTML = `<option value="">Todos os Clientes</option>` + state.clients.map(c => `<option value="${c.id}">${c.razaoSocial}</option>`).join('');
+      filterP.innerHTML = `<option value="">Todos os Projetos</option>` + state.projects.map(p => `<option value="${p.id}">${p.codigo} - ${p.nome}</option>`).join('');
+      filterR.innerHTML = `<option value="">Todos os Responsáveis</option>` + state.team.map(t => `<option value="${t.id}">${t.nome}</option>`).join('');
+      if (filterProjC) {
+        filterProjC.innerHTML = `<option value="">Todos os Clientes</option>` + state.clients.map(c => `<option value="${c.id}">${c.razaoSocial}</option>`).join('');
+        filterProjC.value = curProjC;
+      }
+      filterC.value = curC;
+      filterP.value = curP;
+      filterR.value = curR;
+
+      document.getElementById('task-cliente').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.razaoSocial}</option>`).join('');
+      document.getElementById('task-projeto').innerHTML = `<option value="">Sem projeto vinculado</option>` + state.projects.map(p => `<option value="${p.id}">${p.codigo} - ${p.nome}</option>`).join('');
+      document.getElementById('task-responsavel').innerHTML = state.team.map(t => `<option value="${t.id}">${t.nome} (${t.cargo})</option>`).join('');
+      document.getElementById('project-cliente').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.razaoSocial}</option>`).join('');
+      document.getElementById('project-responsavel').innerHTML = state.team.map(t => `<option value="${t.id}">${t.nome} (${t.cargo})</option>`).join('');
+      document.getElementById('insp-tarefa').innerHTML = state.tasks.map(t => `<option value="${t.id}">${t.titulo} - ${getClientName(t.clienteId)}</option>`).join('');
+    }
+
+    // ================= DASHBOARD =================
+    function renderDashboard() {
+      const total = state.tasks.length;
+      const concluidas = state.tasks.filter(t => t.status === 'Concluído').length;
+      const pendentes = total - concluidas;
+      const urgentes = state.tasks.filter(t => t.status !== 'Concluído' && (t.prioridade === 'Urgente' || daysUntil(t.prazo) <= 7)).length;
+      const projetosAtivos = state.projects.filter(p => p.status !== 'Concluído').length;
+      const progressoMedio = state.projects.length > 0
+        ? Math.round(state.projects.reduce((acc, p) => acc + getProjectProgress(p.id).pct, 0) / state.projects.length)
+        : 0;
+
+      document.getElementById('kpi-projetos').textContent = projetosAtivos;
+      document.getElementById('kpi-progresso-medio').textContent = `${progressoMedio}%`;
+      document.getElementById('kpi-pendentes').textContent = pendentes;
+      document.getElementById('kpi-urgentes').textContent = urgentes;
+      document.getElementById('kpi-concluidas').textContent = concluidas;
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-inspecoes').textContent = state.inspections.length;
+
+      // Gráfico por Tipo
+      const tipos = ['PGR', 'PCMSO', 'LTCAT', 'Treinamento', 'eSocial', 'Visita Técnica'];
+      const colors = ['bg-sst-dark', 'bg-sky-600', 'bg-indigo-600', 'bg-emerald-600', 'bg-amber-500', 'bg-slate-600'];
+      const chart = document.getElementById('chart-tipos');
+      chart.innerHTML = tipos.map((tipo, i) => {
+        const count = state.tasks.filter(t => t.tipo === tipo).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-700">${tipo}</span>
+              <span class="text-slate-500">${count} tarefa${count !== 1 ? 's' : ''} (${pct}%)</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${colors[i]} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Projetos em destaque
+      const projBox = document.getElementById('dashboard-projetos');
+      if (state.projects.length === 0) {
+        projBox.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Nenhum projeto cadastrado.</div>`;
+      } else {
+        projBox.innerHTML = state.projects.slice(0, 5).map(p => {
+          const prog = getProjectProgress(p.id);
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 hover:border-sst-dark/40 transition-colors cursor-pointer bg-slate-50/50" onclick="openProjectDetail('${p.id}')">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold font-mono text-sst-dark">${p.codigo}</span>
+                <span class="text-[11px] font-bold text-emerald-700">${prog.pct}%</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-800 line-clamp-1">${p.nome}</p>
+              <p class="text-xs text-slate-500 truncate mb-2">${getClientName(p.clienteId)}</p>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${prog.pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Alertas de vencimento
+      const alertas = state.tasks
+        .filter(t => t.status !== 'Concluído' && (t.prioridade === 'Urgente' || daysUntil(t.prazo) <= 10))
+        .sort((a, b) => (a.prazo || '').localeCompare(b.prazo || ''));
+
+      const box = document.getElementById('dashboard-alertas');
+      if (alertas.length === 0) {
+        box.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 text-sm">Nenhuma tarefa urgente ou vencendo em breve.</div>`;
+      } else {
+        box.innerHTML = alertas.map(t => {
+          const d = daysUntil(t.prazo);
+          const prazoText = d < 0 ? `Atrasada há ${Math.abs(d)} dia(s)` : d === 0 ? 'Vence hoje!' : `Vence em ${d} dia(s)`;
+          return `
+            <div class="p-3 rounded-xl border border-rose-100 bg-rose-50/50 hover:bg-rose-50 transition-colors cursor-pointer" onclick="openTaskModal('${t.id}')">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold text-rose-700">${t.tipo}</span>
+                <span class="text-[11px] font-semibold text-rose-600">${prazoText}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-800 line-clamp-1">${t.titulo}</p>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">${getClientName(t.clienteId)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ================= PROJETOS =================
+    const projectStatusBadge = (s) => {
+      const map = {
+        'Planejamento': 'bg-slate-100 text-slate-700',
+        'Em Andamento': 'bg-sky-100 text-sky-700',
+        'Aguardando Cliente': 'bg-amber-100 text-amber-800',
+        'Concluído': 'bg-emerald-100 text-emerald-700'
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${map[s] || map['Planejamento']}">${s}</span>`;
+    };
+
+    window.renderProjects = () => {
+      const grid = document.getElementById('projects-grid');
+      const search = (document.getElementById('filter-proj-search')?.value || '').toLowerCase().trim();
+      const cliente = document.getElementById('filter-proj-cliente')?.value || '';
+      const status = document.getElementById('filter-proj-status')?.value || '';
+
+      const filtered = state.projects.filter(p => {
+        if (search && !(p.nome || '').toLowerCase().includes(search) && !(p.codigo || '').toLowerCase().includes(search)) return false;
+        if (cliente && p.clienteId !== cliente) return false;
+        if (status && p.status !== status) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">Nenhum projeto encontrado.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const prog = getProjectProgress(p.id);
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="cursor-pointer" onclick="openProjectDetail('${p.id}')">
+              <div class="flex items-start justify-between gap-2 mb-2.5">
+                <span class="text-[11px] font-bold font-mono text-sst-dark bg-sst-soft px-2 py-0.5 rounded-md">${p.codigo}</span>
+                ${projectStatusBadge(p.status)}
+              </div>
+              <h4 class="font-bold text-slate-800 text-base leading-snug">${p.nome}</h4>
+              <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-1.5 truncate">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">${getClientName(p.clienteId)}</span>
+              </p>
+              <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-1 truncate">
+                <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>${getTeamName(p.responsavelId)}</span>
+              </p>
+              <div class="mt-4 space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-semibold">
+                  <span class="text-slate-600">${prog.done} de ${prog.total} tarefas</span>
+                  <span class="text-sst-dark">${prog.pct}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${prog.pct === 100 ? 'bg-emerald-500' : 'bg-sst-dark'} rounded-full transition-all duration-300" style="width: ${prog.pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+              <span class="text-[11px] text-slate-500 flex items-center gap-1">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                Prazo: ${formatDateBR(p.prazo)}
+              </span>
+              <div class="flex items-center gap-1">
+                <button onclick="openProjectDetail('${p.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sst-dark" title="Ver detalhes">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openProjectModal('${p.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sst-dark" title="Editar">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteProject('${p.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Excluir">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    };
+
+    window.openProjectModal = (id = '') => {
+      document.getElementById('form-project').reset();
+      document.getElementById('project-id').value = id;
+      if (id) {
+        const p = getProject(id);
+        if (!p) return;
+        document.getElementById('modal-project-title').textContent = 'Editar Projeto SST';
+        document.getElementById('project-codigo').value = p.codigo || '';
+        document.getElementById('project-nome').value = p.nome || '';
+        document.getElementById('project-cliente').value = p.clienteId || '';
+        document.getElementById('project-responsavel').value = p.responsavelId || '';
+        document.getElementById('project-inicio').value = p.dataInicio || '';
+        document.getElementById('project-prazo').value = p.prazo || '';
+        document.getElementById('project-status').value = p.status || 'Em Andamento';
+        document.getElementById('project-descricao').value = p.descricao || '';
+      } else {
+        document.getElementById('modal-project-title').textContent = 'Novo Projeto SST';
+        const nextNum = String(state.projects.length + 1).padStart(3, '0');
+        document.getElementById('project-codigo').value = `PRJ-${nextNum}`;
+        document.getElementById('project-inicio').value = addDaysISO(0);
+        document.getElementById('project-prazo').value = addDaysISO(30);
+      }
+      openModal('modal-project');
+    };
+
+    window.saveProject = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('project-id').value;
+      const data = {
+        codigo: document.getElementById('project-codigo').value.trim(),
+        nome: document.getElementById('project-nome').value.trim(),
+        clienteId: document.getElementById('project-cliente').value,
+        responsavelId: document.getElementById('project-responsavel').value,
+        dataInicio: document.getElementById('project-inicio').value,
+        prazo: document.getElementById('project-prazo').value,
+        status: document.getElementById('project-status').value,
+        descricao: document.getElementById('project-descricao').value.trim()
+      };
+      if (state.user) {
+        if (id) await updateDoc(docRef('sst_projects', id), data);
+        else await addDoc(colRef('sst_projects'), data);
+      } else {
+        if (id) {
+          const idx = state.projects.findIndex(x => x.id === id);
+          if (idx > -1) state.projects[idx] = { id, ...data };
+        } else {
+          state.projects.push({ id: 'p_' + Date.now(), ...data });
+        }
+        renderAll();
+      }
+      closeModal('modal-project');
+      showToast(id ? 'Projeto atualizado!' : 'Projeto criado com sucesso!');
+    };
+
+    window.deleteProject = (id) => {
+      openConfirm('Excluir projeto?', 'As tarefas vinculadas continuarão salvas, mas ficarão sem projeto.', async () => {
+        if (state.user) {
+          await deleteDoc(docRef('sst_projects', id));
+        } else {
+          state.projects = state.projects.filter(p => p.id !== id);
+          renderAll();
+        }
+        showToast('Projeto excluído.');
+      });
+    };
+
+    window.openProjectDetail = (projectId) => {
+      const p = getProject(projectId);
+      if (!p) return;
+      const prog = getProjectProgress(projectId);
+      const tasks = state.tasks.filter(t => t.projetoId === projectId);
+
+      document.getElementById('detail-proj-codigo').textContent = p.codigo;
+      document.getElementById('detail-proj-nome').textContent = p.nome;
+      document.getElementById('detail-proj-cliente').textContent = `${getClientName(p.clienteId)} • Resp: ${getTeamName(p.responsavelId)}`;
+      document.getElementById('detail-proj-pct').textContent = `${prog.pct}% (${prog.done}/${prog.total})`;
+      document.getElementById('detail-proj-bar').style.width = `${prog.pct}%`;
+      document.getElementById('detail-proj-desc').textContent = p.descricao || 'Sem descrição adicional.';
+      document.getElementById('detail-proj-task-count').textContent = tasks.length;
+
+      document.getElementById('btn-new-task-in-project').onclick = () => {
+        closeModal('modal-project-detail');
+        openTaskModal('', p.id, p.clienteId);
+      };
+
+      const list = document.getElementById('detail-proj-tasks');
+      if (tasks.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">Nenhuma tarefa vinculada a este projeto ainda.</p>`;
+      } else {
+        list.innerHTML = tasks.map(t => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer" onclick="closeModal('modal-project-detail'); openTaskModal('${t.id}')">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="text-[10px] font-bold text-sst-dark bg-sst-soft px-1.5 py-0.5 rounded">${t.tipo}</span>
+                ${statusBadge(t.status)}
+              </div>
+              <p class="text-sm font-semibold text-slate-800 truncate">${t.titulo}</p>
+            </div>
+            <span class="text-xs text-slate-500 whitespace-nowrap">${formatDateBR(t.prazo)}</span>
+          </div>
+        `).join('');
+      }
+      openModal('modal-project-detail');
+    };
+
+    // ================= TAREFAS (KANBAN & TABELA) =================
+    window.setTaskViewMode = (mode) => {
+      state.taskViewMode = mode;
+      const btnK = document.getElementById('btn-mode-kanban');
+      const btnT = document.getElementById('btn-mode-table');
+      if (mode === 'kanban') {
+        btnK.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-sst-dark shadow-sm transition-all';
+        btnT.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        document.getElementById('tasks-kanban').classList.remove('hidden');
+        document.getElementById('tasks-table').classList.add('hidden');
+      } else {
+        btnT.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-sst-dark shadow-sm transition-all';
+        btnK.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        document.getElementById('tasks-table').classList.remove('hidden');
+        document.getElementById('tasks-kanban').classList.add('hidden');
+      }
+    };
+
+    function getFilteredTasks() {
+      const search = document.getElementById('filter-search').value.toLowerCase().trim();
+      const cliente = document.getElementById('filter-cliente').value;
+      const projeto = document.getElementById('filter-projeto').value;
+      const tipo = document.getElementById('filter-tipo').value;
+      const resp = document.getElementById('filter-responsavel').value;
+      const prio = document.getElementById('filter-prioridade').value;
+
+      return state.tasks.filter(t => {
+        if (search && !(t.titulo || '').toLowerCase().includes(search) && !(t.observacoes || '').toLowerCase().includes(search)) return false;
+        if (cliente && t.clienteId !== cliente) return false;
+        if (projeto && t.projetoId !== projeto) return false;
+        if (tipo && t.tipo !== tipo) return false;
+        if (resp && t.responsavelId !== resp) return false;
+        if (prio && t.prioridade !== prio) return false;
+        return true;
+      });
+    }
+
+    window.renderTasks = () => {
+      const tasks = getFilteredTasks();
+      const cols = ['A Fazer', 'Em Andamento', 'Aguardando Cliente', 'Concluído'];
+      const colColors = {
+        'A Fazer': 'border-t-slate-400',
+        'Em Andamento': 'border-t-sky-500',
+        'Aguardando Cliente': 'border-t-amber-500',
+        'Concluído': 'border-t-emerald-500'
+      };
+
+      // Kanban
+      const kanban = document.getElementById('tasks-kanban');
+      kanban.innerHTML = cols.map(status => {
+        const items = tasks.filter(t => t.status === status);
+        return `
+          <div class="kanban-col bg-slate-200/60 rounded-2xl p-3 border border-slate-200 border-t-4 ${colColors[status]} min-h-[260px]"
+               ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDrop(event, '${status}')">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">${status}</h4>
+              <span class="px-2 py-0.5 rounded-full bg-white text-slate-700 text-xs font-bold shadow-sm">${items.length}</span>
+            </div>
+            <div class="space-y-3">
+              ${items.length === 0 ? `<p class="text-xs text-slate-400 text-center py-6">Arraste tarefas para cá</p>` : items.map(t => `
+                <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-grab active:cursor-grabbing"
+                     draggable="true"
+                     ondragstart="event.dataTransfer.setData('text/plain', '${t.id}')">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <span class="text-[11px] font-bold text-sst-dark bg-sst-soft px-2 py-0.5 rounded-md">${t.tipo}</span>
+                    ${priorityBadge(t.prioridade)}
+                  </div>
+                  <h5 class="text-sm font-bold text-slate-800 leading-snug mb-1.5">${t.titulo}</h5>
+                  ${t.projetoId && getProject(t.projetoId) ? `
+                    <p class="text-[11px] font-mono text-emerald-700 bg-emerald-50 inline-flex items-center gap-1 px-1.5 py-0.5 rounded mb-2">
+                      <i data-lucide="folder-kanban" class="w-3 h-3"></i>
+                      ${getProject(t.projetoId).codigo}
+                    </p>
+                  ` : ''}
+                  <p class="text-xs text-slate-500 flex items-center gap-1.5 mb-2.5 truncate">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">${getClientName(t.clienteId)}</span>
+                  </p>
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2.5 border-t border-slate-100">
+                    <span class="flex items-center gap-1 font-medium ${daysUntil(t.prazo) < 0 && t.status !== 'Concluído' ? 'text-rose-600' : ''}">
+                      <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                      ${formatDateBR(t.prazo)}
+                    </span>
+                    <span class="truncate max-w-[110px]" title="${getTeamName(t.responsavelId)}">${getTeamName(t.responsavelId).split(' ')[0]}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-1 mt-2.5 pt-2 border-t border-slate-100">
+                    <select onchange="quickMoveStatus('${t.id}', this.value)" class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 text-slate-600 focus:outline-none">
+                      ${cols.map(c => `<option value="${c}" ${c === t.status ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                    <div class="flex items-center gap-1">
+                      <button onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sst-dark" title="Editar">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Excluir">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Tabela
+      const tbody = document.getElementById('tasks-table-body');
+      if (tasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400">Nenhuma tarefa encontrada com os filtros atuais.</td></tr>`;
+      } else {
+        tbody.innerHTML = tasks.map(t => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-4 py-3 font-semibold text-slate-800 max-w-xs">
+              <p class="truncate">${t.titulo}</p>
+            </td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${getClientName(t.clienteId)}</td>
+            <td class="px-4 py-3 text-xs font-mono text-slate-600 whitespace-nowrap">${t.projetoId && getProject(t.projetoId) ? getProject(t.projetoId).codigo : '-'}</td>
+            <td class="px-4 py-3"><span class="text-xs font-semibold text-sst-dark bg-sst-soft px-2 py-0.5 rounded-md whitespace-nowrap">${t.tipo}</span></td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${getTeamName(t.responsavelId)}</td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${formatDateBR(t.prazo)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${priorityBadge(t.prioridade)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${statusBadge(t.status)}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button onclick="openTaskModal('${t.id}')" class="p-1.5 text-slate-500 hover:text-sst-dark hover:bg-slate-100 rounded-lg" title="Editar">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteTask('${t.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Excluir">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+      lucide.createIcons();
+    };
+
+    window.handleDrop = async (e, newStatus) => {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const taskId = e.dataTransfer.getData('text/plain');
+      if (taskId) await quickMoveStatus(taskId, newStatus);
+    };
+
+    window.quickMoveStatus = async (taskId, newStatus) => {
+      if (state.user) {
+        await updateDoc(docRef('sst_tasks', taskId), { status: newStatus });
+      } else {
+        const t = state.tasks.find(x => x.id === taskId);
+        if (t) t.status = newStatus;
+        renderAll();
+      }
+      showToast(`Status atualizado para "${newStatus}"`);
+    };
+
+    window.openTaskModal = (id = '', presetProjectId = '', presetClientId = '') => {
+      document.getElementById('form-task').reset();
+      document.getElementById('task-id').value = id;
+      if (id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('modal-task-title').textContent = 'Editar Tarefa SST';
+        document.getElementById('task-titulo').value = t.titulo || '';
+        document.getElementById('task-cliente').value = t.clienteId || '';
+        document.getElementById('task-projeto').value = t.projetoId || '';
+        document.getElementById('task-tipo').value = t.tipo || 'PGR';
+        document.getElementById('task-responsavel').value = t.responsavelId || '';
+        document.getElementById('task-prioridade').value = t.prioridade || 'Média';
+        document.getElementById('task-status').value = t.status || 'A Fazer';
+        document.getElementById('task-inicio').value = t.dataInicio || '';
+        document.getElementById('task-prazo').value = t.prazo || '';
+        document.getElementById('task-obs').value = t.observacoes || '';
+      } else {
+        document.getElementById('modal-task-title').textContent = 'Nova Tarefa SST';
+        if (presetClientId) document.getElementById('task-cliente').value = presetClientId;
+        if (presetProjectId) document.getElementById('task-projeto').value = presetProjectId;
+        document.getElementById('task-inicio').value = addDaysISO(0);
+        document.getElementById('task-prazo').value = addDaysISO(7);
+      }
+      openModal('modal-task');
+    };
+
+    window.saveTask = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const data = {
+        titulo: document.getElementById('task-titulo').value.trim(),
+        clienteId: document.getElementById('task-cliente').value,
+        projetoId: document.getElementById('task-projeto').value,
+        tipo: document.getElementById('task-tipo').value,
+        responsavelId: document.getElementById('task-responsavel').value,
+        prioridade: document.getElementById('task-prioridade').value,
+        status: document.getElementById('task-status').value,
+        dataInicio: document.getElementById('task-inicio').value,
+        prazo: document.getElementById('task-prazo').value,
+        observacoes: document.getElementById('task-obs').value.trim()
+      };
+      if (state.user) {
+        if (id) await updateDoc(docRef('sst_tasks', id), data);
+        else await addDoc(colRef('sst_tasks'), data);
+      } else {
+        if (id) {
+          const idx = state.tasks.findIndex(x => x.id === id);
+          if (idx > -1) state.tasks[idx] = { id, ...data };
+        } else {
+          state.tasks.push({ id: 't_' + Date.now(), ...data });
+        }
+        renderAll();
+      }
+      closeModal('modal-task');
+      showToast(id ? 'Tarefa atualizada!' : 'Tarefa criada com sucesso!');
+    };
+
+    window.deleteTask = (id) => {
+      openConfirm('Excluir tarefa?', 'Tem certeza que deseja remover esta tarefa permanentemente?', async () => {
+        if (state.user) {
+          await deleteDoc(docRef('sst_tasks', id));
+        } else {
+          state.tasks = state.tasks.filter(t => t.id !== id);
+          renderAll();
+        }
+        showToast('Tarefa excluída.');
+      });
+    };
+
+    // ================= CLIENTES =================
+    function renderClients() {
+      const grid = document.getElementById('clients-grid');
+      if (state.clients.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">Nenhum cliente cadastrado.</div>`;
+        return;
+      }
+      const riskStyle = {
+        1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        2: 'bg-blue-50 text-blue-700 border-blue-200',
+        3: 'bg-amber-50 text-amber-700 border-amber-200',
+        4: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      grid.innerHTML = state.clients.map(c => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-sst-soft text-sst-dark flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${riskStyle[c.grauRisco] || riskStyle[2]}">Grau de Risco ${c.grauRisco}</span>
+            </div>
+            <h4 class="font-bold text-slate-800 text-base">${c.razaoSocial}</h4>
+            <p class="text-xs text-slate-500 font-mono mt-0.5">${c.cnpj}</p>
+            <div class="mt-3 space-y-1.5 text-xs text-slate-600">
+              <p class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${c.endereco || '-'}</span></p>
+              <p class="flex items-center gap-2"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${c.responsavel || '-'}</span></p>
+              <p class="flex items-center gap-2"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${c.telefone || '-'}</span></p>
+              <p class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${c.email || '-'}</span></p>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
+            <button onclick="openClientModal('${c.id}')" class="px-3 py-1.5 text-xs font-semibold text-sst-dark bg-sst-soft hover:bg-blue-100 rounded-lg transition-colors">Editar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.openClientModal = (id = '') => {
+      document.getElementById('form-client').reset();
+      document.getElementById('client-id').value = id;
+      if (id) {
+        const c = state.clients.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('modal-client-title').textContent = 'Editar Cliente';
+        document.getElementById('client-razao').value = c.razaoSocial || '';
+        document.getElementById('client-cnpj').value = c.cnpj || '';
+        document.getElementById('client-risco').value = c.grauRisco || 2;
+        document.getElementById('client-endereco').value = c.endereco || '';
+        document.getElementById('client-responsavel').value = c.responsavel || '';
+        document.getElementById('client-telefone').value = c.telefone || '';
+        document.getElementById('client-email').value = c.email || '';
+      } else {
+        document.getElementById('modal-client-title').textContent = 'Novo Cliente';
+      }
+      openModal('modal-client');
+    };
+
+    window.saveClient = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('client-id').value;
+      const data = {
+        razaoSocial: document.getElementById('client-razao').value.trim(),
+        cnpj: document.getElementById('client-cnpj').value.trim(),
+        grauRisco: Number(document.getElementById('client-risco').value),
+        endereco: document.getElementById('client-endereco').value.trim(),
+        responsavel: document.getElementById('client-responsavel').value.trim(),
+        telefone: document.getElementById('client-telefone').value.trim(),
+        email: document.getElementById('client-email').value.trim()
+      };
+      if (state.user) {
+        if (id) await updateDoc(docRef('sst_clients', id), data);
+        else await addDoc(colRef('sst_clients'), data);
+      } else {
+        if (id) {
+          const idx = state.clients.findIndex(x => x.id === id);
+          if (idx > -1) state.clients[idx] = { id, ...data };
+        } else {
+          state.clients.push({ id: 'c_' + Date.now(), ...data });
+        }
+        renderAll();
+      }
+      closeModal('modal-client');
+      showToast(id ? 'Cliente atualizado!' : 'Cliente cadastrado!');
+    };
+
+    // ================= EQUIPE =================
+    function renderTeam() {
+      const grid = document.getElementById('team-grid');
+      if (state.team.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">Nenhum membro cadastrado.</div>`;
+        return;
+      }
+      grid.innerHTML = state.team.map(t => {
+        const initials = (t.nome || 'U').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+        const tasksCount = state.tasks.filter(x => x.responsavelId === t.id && x.status !== 'Concluído').length;
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-sst-dark text-white font-bold flex items-center justify-center shrink-0 text-base">${initials}</div>
+            <div class="min-w-0 flex-1">
+              <h4 class="font-bold text-slate-800 truncate">${t.nome}</h4>
+              <p class="text-xs font-semibold text-sst-dark">${t.cargo}</p>
+              <p class="text-xs text-slate-500 mt-1 font-mono">${t.registro}</p>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">${t.email}</p>
+              <span class="inline-block mt-2.5 text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">${tasksCount} tarefa(s) ativa(s)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openTeamModal = () => {
+      document.getElementById('form-team').reset();
+      openModal('modal-team');
+    };
+
+    window.saveTeamMember = async (e) => {
+      e.preventDefault();
+      const data = {
+        nome: document.getElementById('team-nome').value.trim(),
+        email: document.getElementById('team-email').value.trim(),
+        cargo: document.getElementById('team-cargo').value,
+        registro: document.getElementById('team-registro').value.trim()
+      };
+      if (state.user) {
+        await addDoc(colRef('sst_team'), data);
+      } else {
+        state.team.push({ id: 'e_' + Date.now(), ...data });
+        renderAll();
+      }
+      closeModal('modal-team');
+      showToast('Membro adicionado à equipe!');
+    };
+
+    // ================= INSPEÇÕES & ASSINATURA DIGITAL =================
+    let sigCanvas, sigCtx, isDrawing = false;
+
+    function initSignatureCanvas() {
+      sigCanvas = document.getElementById('signature-canvas');
+      if (!sigCanvas) return;
+      const rect = sigCanvas.parentElement.getBoundingClientRect();
+      sigCanvas.width = Math.max(rect.width, 300);
+      sigCanvas.height = 144;
+      sigCtx = sigCanvas.getContext('2d');
+      sigCtx.strokeStyle = '#1F4E78';
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+
+      const getPos = (e) => {
+        const r = sigCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const start = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        state.signatureDirty = true;
+        const p = getPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(p.x, p.y);
+      };
+      const move = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        sigCtx.lineTo(p.x, p.y);
+        sigCtx.stroke();
+      };
+      const stop = () => { isDrawing = false; };
+
+      sigCanvas.onmousedown = start;
+      sigCanvas.onmousemove = move;
+      window.onmouseup = stop;
+      sigCanvas.ontouchstart = start;
+      sigCanvas.ontouchmove = move;
+      sigCanvas.ontouchend = stop;
+    }
+
+    window.clearSignature = () => {
+      if (sigCtx && sigCanvas) {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        state.signatureDirty = false;
+      }
+    };
+
+    window.handlePhotoPreview = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        // Redimensionar para manter documento leve
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.photoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const preview = document.getElementById('insp-foto-preview');
+          preview.src = state.photoDataUrl;
+          preview.classList.remove('hidden');
+          document.getElementById('btn-remove-photo').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearPhotoPreview = () => {
+      state.photoDataUrl = '';
+      document.getElementById('insp-foto-input').value = '';
+      document.getElementById('insp-foto-preview').classList.add('hidden');
+      document.getElementById('btn-remove-photo').classList.add('hidden');
+    };
+
+    window.openInspectionModal = () => {
+      document.getElementById('form-inspection').reset();
+      clearPhotoPreview();
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById('insp-data').value = now.toISOString().slice(0, 16);
+      openModal('modal-inspection');
+      setTimeout(() => {
+        initSignatureCanvas();
+        clearSignature();
+      }, 60);
+    };
+
+    window.saveInspection = async (e) => {
+      e.preventDefault();
+      const signatureUrl = state.signatureDirty ? sigCanvas.toDataURL('image/png') : '';
+      const data = {
+        tarefaId: document.getElementById('insp-tarefa').value,
+        dataHora: document.getElementById('insp-data').value,
+        naoConformidade: document.getElementById('insp-nc').value.trim(),
+        planoAcao: document.getElementById('insp-plano').value.trim(),
+        foto: state.photoDataUrl,
+        assinatura: signatureUrl
+      };
+      if (state.user) {
+        await addDoc(colRef('sst_inspections'), data);
+      } else {
+        state.inspections.push({ id: 'i_' + Date.now(), ...data });
+        renderInspections();
+      }
+      closeModal('modal-inspection');
+      showToast('Inspeção registrada com sucesso!');
+    };
+
+    function renderInspections() {
+      const list = document.getElementById('inspections-list');
+      if (state.inspections.length === 0) {
+        list.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
+          <i data-lucide="clipboard-check" class="w-10 h-10 mx-auto mb-2 text-slate-300"></i>
+          <p class="font-medium text-slate-600">Nenhuma inspeção registrada ainda.</p>
+          <p class="text-xs mt-1">Clique em "Nova Inspeção" para adicionar evidências fotográficas e assinatura do cliente.</p>
+        </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = state.inspections.map(insp => {
+        const task = state.tasks.find(t => t.id === insp.tarefaId);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-sst-dark">${task ? getClientName(task.clienteId) : 'Cliente'}</p>
+                <h4 class="font-bold text-slate-800 text-sm">${task ? task.titulo : 'Tarefa vinculada'}</h4>
+              </div>
+              <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-1 rounded-lg whitespace-nowrap">${formatDateBR(insp.dataHora)}</span>
+            </div>
+            <div class="bg-rose-50/60 border border-rose-100 rounded-xl p-3">
+              <p class="text-[11px] font-bold text-rose-700 uppercase tracking-wide mb-0.5">Não Conformidade</p>
+              <p class="text-sm text-slate-700">${insp.naoConformidade}</p>
+            </div>
+            <div class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3">
+              <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wide mb-0.5">Plano de Ação (5W2H)</p>
+              <p class="text-sm text-slate-700">${insp.planoAcao}</p>
+            </div>
+            ${insp.foto ? `<img src="${insp.foto}" class="w-full h-44 object-cover rounded-xl border border-slate-200" alt="Evidência" />` : ''}
+            ${insp.assinatura ? `
+              <div class="pt-2 border-t border-slate-100">
+                <p class="text-[11px] font-semibold text-slate-500 mb-1">Assinatura do Cliente</p>
+                <img src="${insp.assinatura}" class="h-16 bg-slate-50 border border-slate-200 rounded-lg px-2" alt="Assinatura" />
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
