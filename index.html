@@ -87,6 +87,7 @@
 
       <!-- Menu de Navegação -->
       <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+        <p class="px-4 pt-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-blue-300/70">Consultoria SST</p>
         <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-white/15 text-white">
           <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
           <span>Dashboard</span>
@@ -111,6 +112,14 @@
           <i data-lucide="users" class="w-5 h-5"></i>
           <span>Equipe Técnica</span>
         </button>
+
+        <div class="pt-4 mt-3 border-t border-white/10">
+          <p class="px-4 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-300/80">Módulo Pessoal</p>
+          <button data-tab="pessoal" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-emerald-100 hover:bg-white/10 hover:text-white">
+            <i data-lucide="user-check" class="w-5 h-5 text-emerald-300"></i>
+            <span>Meu Controle Pessoal</span>
+          </button>
+        </div>
       </nav>
 
       <!-- Status de Sincronização -->
@@ -420,6 +429,109 @@
 
           <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <!-- Cards via JS -->
+          </div>
+        </section>
+
+        <!-- ================= VIEW: CONTROLE PESSOAL ================= -->
+        <section id="view-pessoal" class="tab-view hidden space-y-6">
+          <!-- KPIs Pessoais -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tarefas Pessoais</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="check-square" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-pessoal-tarefas" class="text-2xl font-extrabold text-slate-800">0</p>
+              <p class="text-xs text-slate-500 mt-1"><span id="kpi-pessoal-concluidas" class="font-semibold text-emerald-600">0</span> concluída(s)</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Saldo do Mês</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-sst-dark flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-pessoal-saldo" class="text-2xl font-extrabold text-sst-dark">R$ 0,00</p>
+              <p class="text-xs text-slate-500 mt-1">Receitas: <span id="kpi-pessoal-rec" class="text-emerald-600 font-semibold">R$ 0,00</span></p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Despesas</span>
+                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <i data-lucide="trending-down" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-pessoal-desp" class="text-2xl font-extrabold text-rose-600">R$ 0,00</p>
+              <p class="text-xs text-slate-500 mt-1">Total registrado</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Tarefas Pessoais -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-slate-800">Minhas Tarefas Pessoais</h3>
+                  <p class="text-xs text-slate-500">Compromissos, estudos, saúde e rotina</p>
+                </div>
+              </div>
+              <form onsubmit="addPersonalTask(event)" class="flex gap-2">
+                <input id="pessoal-task-input" type="text" required placeholder="Ex: Pagar conta de energia, ir à academia..." class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600" />
+                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shrink-0">Adicionar</button>
+              </form>
+              <div id="pessoal-tasks-list" class="space-y-2 max-h-80 overflow-y-auto">
+                <!-- Lista via JS -->
+              </div>
+            </div>
+
+            <!-- Finanças Pessoais -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <div>
+                <h3 class="font-bold text-slate-800">Controle Financeiro Pessoal</h3>
+                <p class="text-xs text-slate-500">Registre entradas e saídas rapidamente</p>
+              </div>
+              <form onsubmit="addPersonalFinance(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input id="pessoal-fin-desc" type="text" required placeholder="Descrição" class="sm:col-span-2 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+                <input id="pessoal-fin-val" type="number" step="0.01" min="0.01" required placeholder="Valor" class="px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+                <select id="pessoal-fin-tipo" class="px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
+                  <option value="despesa">Despesa</option>
+                  <option value="receita">Receita</option>
+                </select>
+                <button type="submit" class="sm:col-span-4 py-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold rounded-xl transition-colors">Lançar no Financeiro</button>
+              </form>
+              <div id="pessoal-fin-list" class="space-y-2 max-h-72 overflow-y-auto">
+                <!-- Lista via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Minhas Anotações -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="notebook-pen" class="w-5 h-5 text-amber-500"></i>
+                  Minhas Anotações
+                </h3>
+                <p class="text-xs text-slate-500">Bloco de notas pessoal para ideias, lembretes, reuniões e estudos</p>
+              </div>
+            </div>
+
+            <form id="form-pessoal-nota" onsubmit="savePersonalNote(event)" class="space-y-2.5 bg-amber-50/40 p-4 rounded-xl border border-amber-100">
+              <input type="hidden" id="pessoal-nota-id" />
+              <input id="pessoal-nota-titulo" type="text" required placeholder="Título da anotação..." class="w-full px-3.5 py-2 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
+              <textarea id="pessoal-nota-texto" rows="3" required placeholder="Escreva sua anotação aqui..." class="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"></textarea>
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" id="btn-cancel-nota" onclick="cancelEditPersonalNote()" class="hidden px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-xl">Cancelar edição</button>
+                <button type="submit" id="btn-save-nota" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl transition-colors">Salvar Anotação</button>
+              </div>
+            </form>
+
+            <div id="pessoal-notas-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <!-- Notas via JS -->
+            </div>
           </div>
         </section>
 
@@ -832,6 +944,9 @@
       clients: [],
       team: [],
       inspections: [],
+      personalTasks: [],
+      personalFinances: [],
+      personalNotes: [],
       taskViewMode: 'kanban',
       currentTab: 'dashboard',
       dbReady: false,
@@ -917,6 +1032,17 @@
         { id: 't4', titulo: 'Envio de Evento S-2240 ao eSocial', clienteId: 'c2', projetoId: 'p3', tipo: 'eSocial', responsavelId: 'e1', dataInicio: addDaysISO(-10), prazo: addDaysISO(5), status: 'Aguardando Cliente', prioridade: 'Média', observacoes: 'Aguardando retorno da lista atualizada de funções.' }
       ];
       state.inspections = [];
+      state.personalTasks = [
+        { id: 'pt1', titulo: 'Revisar planejamento financeiro do mês', done: false },
+        { id: 'pt2', titulo: 'Agendar consulta de rotina', done: true }
+      ];
+      state.personalFinances = [
+        { id: 'pf1', desc: 'Pró-labore / Consultoria', val: 4500, tipo: 'receita' },
+        { id: 'pf2', desc: 'Aluguel / Contas fixas', val: 1200, tipo: 'despesa' }
+      ];
+      state.personalNotes = [
+        { id: 'pn1', titulo: 'Ideias para a consultoria', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', updatedAt: formatDateBR(addDaysISO(0)) }
+      ];
     }
 
     async function seedInitialDataIfEmpty() {
@@ -1144,7 +1270,8 @@
       tarefas: { title: 'Tarefas & Kanban', subtitle: 'Acompanhe prazos, responsáveis e status em tempo real' },
       inspecoes: { title: 'Inspeções em Campo', subtitle: 'Não conformidades, evidências fotográficas e assinatura digital' },
       clientes: { title: 'Clientes (Empresas)', subtitle: 'Cadastro de empresas, CNPJs e graus de risco NR-04' },
-      equipe: { title: 'Equipe Técnica', subtitle: 'Engenheiros e Técnicos de Segurança do Trabalho' }
+      equipe: { title: 'Equipe Técnica', subtitle: 'Engenheiros e Técnicos de Segurança do Trabalho' },
+      pessoal: { title: 'Meu Controle Pessoal', subtitle: 'Suas tarefas particulares e controle financeiro em um módulo separado' }
     };
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1222,6 +1349,7 @@
       renderClients();
       renderTeam();
       renderInspections();
+      renderPersonal();
       lucide.createIcons();
     }
 
@@ -2092,7 +2220,8 @@
           const canvas = document.createElement('canvas');
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           state.photoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
           const preview = document.getElementById('insp-foto-preview');
           preview.src = state.photoDataUrl;
@@ -2107,80 +2236,91 @@
     window.clearPhotoPreview = () => {
       state.photoDataUrl = '';
       document.getElementById('insp-foto-input').value = '';
-      document.getElementById('insp-foto-preview').classList.add('hidden');
+      const preview = document.getElementById('insp-foto-preview');
+      preview.src = '';
+      preview.classList.add('hidden');
       document.getElementById('btn-remove-photo').classList.add('hidden');
     };
 
     window.openInspectionModal = () => {
       document.getElementById('form-inspection').reset();
       clearPhotoPreview();
+      state.signatureDirty = false;
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
       document.getElementById('insp-data').value = now.toISOString().slice(0, 16);
       openModal('modal-inspection');
-      setTimeout(() => {
-        initSignatureCanvas();
-        clearSignature();
-      }, 60);
+      setTimeout(initSignatureCanvas, 80);
     };
 
     window.saveInspection = async (e) => {
       e.preventDefault();
-      const signatureUrl = state.signatureDirty ? sigCanvas.toDataURL('image/png') : '';
+      const assinatura = state.signatureDirty && sigCanvas ? sigCanvas.toDataURL('image/png') : '';
       const data = {
         tarefaId: document.getElementById('insp-tarefa').value,
         dataHora: document.getElementById('insp-data').value,
         naoConformidade: document.getElementById('insp-nc').value.trim(),
         planoAcao: document.getElementById('insp-plano').value.trim(),
-        foto: state.photoDataUrl,
-        assinatura: signatureUrl
+        foto: state.photoDataUrl || '',
+        assinatura
       };
       if (state.user) {
         await addDoc(colRef('sst_inspections'), data);
       } else {
-        state.inspections.push({ id: 'i_' + Date.now(), ...data });
+        state.inspections.unshift({ id: 'i_' + Date.now(), ...data });
+        renderDashboard();
         renderInspections();
       }
       closeModal('modal-inspection');
       showToast('Inspeção registrada com sucesso!');
     };
 
+    window.deleteInspection = (id) => {
+      openConfirm('Excluir inspeção?', 'A evidência e a assinatura serão removidas permanentemente.', async () => {
+        if (state.user) {
+          await deleteDoc(docRef('sst_inspections', id));
+        } else {
+          state.inspections = state.inspections.filter(i => i.id !== id);
+          renderDashboard();
+          renderInspections();
+        }
+        showToast('Inspeção excluída.');
+      });
+    };
+
     function renderInspections() {
       const list = document.getElementById('inspections-list');
+      if (!list) return;
       if (state.inspections.length === 0) {
-        list.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
-          <i data-lucide="clipboard-check" class="w-10 h-10 mx-auto mb-2 text-slate-300"></i>
-          <p class="font-medium text-slate-600">Nenhuma inspeção registrada ainda.</p>
-          <p class="text-xs mt-1">Clique em "Nova Inspeção" para adicionar evidências fotográficas e assinatura do cliente.</p>
-        </div>`;
-        lucide.createIcons();
+        list.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">Nenhuma inspeção registrada em campo ainda. Clique em <strong>Nova Inspeção</strong> para começar.</div>`;
         return;
       }
-
-      list.innerHTML = state.inspections.map(insp => {
-        const task = state.tasks.find(t => t.id === insp.tarefaId);
+      list.innerHTML = state.inspections.map(i => {
+        const task = state.tasks.find(t => t.id === i.tarefaId);
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="text-xs font-bold text-sst-dark">${task ? getClientName(task.clienteId) : 'Cliente'}</p>
-                <h4 class="font-bold text-slate-800 text-sm">${task ? task.titulo : 'Tarefa vinculada'}</h4>
+                <p class="text-xs font-bold text-sst-dark">${task ? task.titulo : 'Tarefa vinculada'}</p>
+                <p class="text-[11px] text-slate-500">${task ? getClientName(task.clienteId) : ''} • ${formatDateBR(i.dataHora)}</p>
               </div>
-              <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-1 rounded-lg whitespace-nowrap">${formatDateBR(insp.dataHora)}</span>
+              <button onclick="deleteInspection('${i.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Excluir">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
             </div>
             <div class="bg-rose-50/60 border border-rose-100 rounded-xl p-3">
-              <p class="text-[11px] font-bold text-rose-700 uppercase tracking-wide mb-0.5">Não Conformidade</p>
-              <p class="text-sm text-slate-700">${insp.naoConformidade}</p>
+              <p class="text-[10px] font-bold uppercase text-rose-700 mb-0.5">Não Conformidade</p>
+              <p class="text-sm text-slate-700">${i.naoConformidade}</p>
             </div>
             <div class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3">
-              <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wide mb-0.5">Plano de Ação (5W2H)</p>
-              <p class="text-sm text-slate-700">${insp.planoAcao}</p>
+              <p class="text-[10px] font-bold uppercase text-emerald-700 mb-0.5">Plano de Ação (5W2H)</p>
+              <p class="text-sm text-slate-700">${i.planoAcao}</p>
             </div>
-            ${insp.foto ? `<img src="${insp.foto}" class="w-full h-44 object-cover rounded-xl border border-slate-200" alt="Evidência" />` : ''}
-            ${insp.assinatura ? `
+            ${i.foto ? `<img src="${i.foto}" class="w-full max-h-48 object-cover rounded-xl border border-slate-200" alt="Evidência fotográfica" />` : ''}
+            ${i.assinatura ? `
               <div class="pt-2 border-t border-slate-100">
-                <p class="text-[11px] font-semibold text-slate-500 mb-1">Assinatura do Cliente</p>
-                <img src="${insp.assinatura}" class="h-16 bg-slate-50 border border-slate-200 rounded-lg px-2" alt="Assinatura" />
+                <p class="text-[10px] font-semibold uppercase text-slate-400 mb-1">Assinatura do Cliente</p>
+                <img src="${i.assinatura}" class="h-14 bg-slate-50 border border-slate-200 rounded-lg px-2" alt="Assinatura digital" />
               </div>
             ` : ''}
           </div>
@@ -2188,6 +2328,175 @@
       }).join('');
       lucide.createIcons();
     }
+
+    // ================= CONTROLE PESSOAL =================
+    const formatBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    window.renderPersonal = () => {
+      const tList = document.getElementById('pessoal-tasks-list');
+      const fList = document.getElementById('pessoal-fin-list');
+      if (!tList || !fList) return;
+
+      const doneCount = state.personalTasks.filter(t => t.done).length;
+      document.getElementById('kpi-pessoal-tarefas').textContent = state.personalTasks.length;
+      document.getElementById('kpi-pessoal-concluidas').textContent = doneCount;
+
+      if (state.personalTasks.length === 0) {
+        tList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhuma tarefa pessoal cadastrada.</p>`;
+      } else {
+        tList.innerHTML = state.personalTasks.map(t => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-50">
+            <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="togglePersonalTask('${t.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="text-sm truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${t.titulo}</span>
+            </label>
+            <button onclick="deletePersonalTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Remover">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const receitas = state.personalFinances.filter(f => f.tipo === 'receita').reduce((a, b) => a + Number(b.val), 0);
+      const despesas = state.personalFinances.filter(f => f.tipo === 'despesa').reduce((a, b) => a + Number(b.val), 0);
+      const saldo = receitas - despesas;
+
+      document.getElementById('kpi-pessoal-rec').textContent = formatBRL(receitas);
+      document.getElementById('kpi-pessoal-desp').textContent = formatBRL(despesas);
+      const saldoEl = document.getElementById('kpi-pessoal-saldo');
+      saldoEl.textContent = formatBRL(saldo);
+      saldoEl.className = `text-2xl font-extrabold ${saldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+      if (state.personalFinances.length === 0) {
+        fList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum lançamento financeiro ainda.</p>`;
+      } else {
+        fList.innerHTML = state.personalFinances.map(f => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-slate-800 truncate">${f.desc}</p>
+              <span class="text-[10px] font-bold uppercase ${f.tipo === 'receita' ? 'text-emerald-600' : 'text-rose-600'}">${f.tipo}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold ${f.tipo === 'receita' ? 'text-emerald-600' : 'text-rose-600'}">${f.tipo === 'receita' ? '+' : '-'} ${formatBRL(f.val)}</span>
+              <button onclick="deletePersonalFinance('${f.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Remover">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Anotações
+      const nList = document.getElementById('pessoal-notas-list');
+      if (nList) {
+        if (state.personalNotes.length === 0) {
+          nList.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">Nenhuma anotação criada ainda.</div>`;
+        } else {
+          nList.innerHTML = state.personalNotes.map(n => `
+            <div class="p-4 rounded-xl border border-amber-200/80 bg-amber-50/40 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  <h4 class="font-bold text-slate-800 text-sm leading-snug">${n.titulo}</h4>
+                  <span class="text-[10px] text-slate-400 whitespace-nowrap">${n.updatedAt || ''}</span>
+                </div>
+                <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${n.texto}</p>
+              </div>
+              <div class="flex items-center justify-end gap-1 pt-2 border-t border-amber-200/50">
+                <button onclick="editPersonalNote('${n.id}')" class="px-2.5 py-1 text-[11px] font-semibold text-amber-800 bg-amber-100/80 hover:bg-amber-200/70 rounded-lg transition-colors">Editar</button>
+                <button onclick="deletePersonalNote('${n.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Excluir nota">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+      lucide.createIcons();
+    };
+
+    window.addPersonalTask = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('pessoal-task-input');
+      const titulo = input.value.trim();
+      if (!titulo) return;
+      state.personalTasks.unshift({ id: 'pt_' + Date.now(), titulo, done: false });
+      input.value = '';
+      renderPersonal();
+      showToast('Tarefa pessoal adicionada!');
+    };
+
+    window.togglePersonalTask = (id) => {
+      const t = state.personalTasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      renderPersonal();
+    };
+
+    window.deletePersonalTask = (id) => {
+      state.personalTasks = state.personalTasks.filter(x => x.id !== id);
+      renderPersonal();
+    };
+
+    window.addPersonalFinance = (e) => {
+      e.preventDefault();
+      const desc = document.getElementById('pessoal-fin-desc').value.trim();
+      const val = parseFloat(document.getElementById('pessoal-fin-val').value);
+      const tipo = document.getElementById('pessoal-fin-tipo').value;
+      if (!desc || isNaN(val) || val <= 0) return;
+      state.personalFinances.unshift({ id: 'pf_' + Date.now(), desc, val, tipo });
+      document.getElementById('pessoal-fin-desc').value = '';
+      document.getElementById('pessoal-fin-val').value = '';
+      renderPersonal();
+      showToast('Lançamento registrado!');
+    };
+
+    window.deletePersonalFinance = (id) => {
+      state.personalFinances = state.personalFinances.filter(x => x.id !== id);
+      renderPersonal();
+    };
+
+    window.savePersonalNote = (e) => {
+      e.preventDefault();
+      const id = document.getElementById('pessoal-nota-id').value;
+      const titulo = document.getElementById('pessoal-nota-titulo').value.trim();
+      const texto = document.getElementById('pessoal-nota-texto').value.trim();
+      if (!titulo || !texto) return;
+      const updatedAt = formatDateBR(addDaysISO(0));
+
+      if (id) {
+        const idx = state.personalNotes.findIndex(n => n.id === id);
+        if (idx > -1) state.personalNotes[idx] = { id, titulo, texto, updatedAt };
+        showToast('Anotação atualizada!');
+      } else {
+        state.personalNotes.unshift({ id: 'pn_' + Date.now(), titulo, texto, updatedAt });
+        showToast('Anotação salva!');
+      }
+      cancelEditPersonalNote();
+      renderPersonal();
+    };
+
+    window.editPersonalNote = (id) => {
+      const n = state.personalNotes.find(x => x.id === id);
+      if (!n) return;
+      document.getElementById('pessoal-nota-id').value = n.id;
+      document.getElementById('pessoal-nota-titulo').value = n.titulo;
+      document.getElementById('pessoal-nota-texto').value = n.texto;
+      document.getElementById('btn-save-nota').textContent = 'Atualizar Anotação';
+      document.getElementById('btn-cancel-nota').classList.remove('hidden');
+      document.getElementById('pessoal-nota-titulo').focus();
+    };
+
+    window.cancelEditPersonalNote = () => {
+      document.getElementById('form-pessoal-nota').reset();
+      document.getElementById('pessoal-nota-id').value = '';
+      document.getElementById('btn-save-nota').textContent = 'Salvar Anotação';
+      document.getElementById('btn-cancel-nota').classList.add('hidden');
+    };
+
+    window.deletePersonalNote = (id) => {
+      state.personalNotes = state.personalNotes.filter(n => n.id !== id);
+      renderPersonal();
+      showToast('Anotação removida.');
+    };
 
     // Boot
     window.addEventListener('DOMContentLoaded', () => {
