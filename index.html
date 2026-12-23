@@ -471,15 +471,32 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Tarefas Pessoais -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 class="font-bold text-slate-800">Minhas Tarefas Pessoais</h3>
                   <p class="text-xs text-slate-500">Compromissos, estudos, saúde e rotina</p>
                 </div>
+                <select id="filter-pessoal-task-cat" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
+                  <option value="">Todas categorias</option>
+                  <option value="Pessoal">Pessoal</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Estudos">Estudos</option>
+                  <option value="Casa">Casa</option>
+                  <option value="Financeiro">Financeiro</option>
+                  <option value="Lazer">Lazer</option>
+                </select>
               </div>
-              <form onsubmit="addPersonalTask(event)" class="flex gap-2">
-                <input id="pessoal-task-input" type="text" required placeholder="Ex: Pagar conta de energia, ir à academia..." class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600" />
-                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shrink-0">Adicionar</button>
+              <form onsubmit="addPersonalTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="pessoal-task-input" type="text" required placeholder="Ex: Pagar conta de energia, ir à academia..." class="sm:col-span-6 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600" />
+                <select id="pessoal-task-cat" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
+                  <option value="Pessoal">Pessoal</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Estudos">Estudos</option>
+                  <option value="Casa">Casa</option>
+                  <option value="Financeiro">Financeiro</option>
+                  <option value="Lazer">Lazer</option>
+                </select>
+                <button type="submit" class="sm:col-span-3 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shrink-0">Adicionar</button>
               </form>
               <div id="pessoal-tasks-list" class="space-y-2 max-h-80 overflow-y-auto">
                 <!-- Lista via JS -->
@@ -488,18 +505,41 @@
 
             <!-- Finanças Pessoais -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div>
-                <h3 class="font-bold text-slate-800">Controle Financeiro Pessoal</h3>
-                <p class="text-xs text-slate-500">Registre entradas e saídas rapidamente</p>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-slate-800">Controle Financeiro Pessoal</h3>
+                  <p class="text-xs text-slate-500">Registre entradas e saídas por categoria</p>
+                </div>
+                <select id="filter-pessoal-fin-cat" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none">
+                  <option value="">Todas categorias</option>
+                  <option value="Salário / Pró-labore">Salário / Pró-labore</option>
+                  <option value="Moradia">Moradia</option>
+                  <option value="Alimentação">Alimentação</option>
+                  <option value="Transporte">Transporte</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Lazer">Lazer</option>
+                  <option value="Investimentos">Investimentos</option>
+                  <option value="Outros">Outros</option>
+                </select>
               </div>
-              <form onsubmit="addPersonalFinance(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                <input id="pessoal-fin-desc" type="text" required placeholder="Descrição" class="sm:col-span-2 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
-                <input id="pessoal-fin-val" type="number" step="0.01" min="0.01" required placeholder="Valor" class="px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
-                <select id="pessoal-fin-tipo" class="px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
+              <form onsubmit="addPersonalFinance(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+                <input id="pessoal-fin-desc" type="text" required placeholder="Descrição" class="sm:col-span-3 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+                <input id="pessoal-fin-val" type="number" step="0.01" min="0.01" required placeholder="Valor" class="sm:col-span-3 px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+                <select id="pessoal-fin-cat" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
+                  <option value="Moradia">Moradia</option>
+                  <option value="Alimentação">Alimentação</option>
+                  <option value="Transporte">Transporte</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Lazer">Lazer</option>
+                  <option value="Salário / Pró-labore">Salário / Pró-labore</option>
+                  <option value="Investimentos">Investimentos</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <select id="pessoal-fin-tipo" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
                   <option value="despesa">Despesa</option>
                   <option value="receita">Receita</option>
                 </select>
-                <button type="submit" class="sm:col-span-4 py-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold rounded-xl transition-colors">Lançar no Financeiro</button>
+                <button type="submit" class="sm:col-span-6 py-2 bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold rounded-xl transition-colors">Lançar no Financeiro</button>
               </form>
               <div id="pessoal-fin-list" class="space-y-2 max-h-72 overflow-y-auto">
                 <!-- Lista via JS -->
@@ -515,13 +555,30 @@
                   <i data-lucide="notebook-pen" class="w-5 h-5 text-amber-500"></i>
                   Minhas Anotações
                 </h3>
-                <p class="text-xs text-slate-500">Bloco de notas pessoal para ideias, lembretes, reuniões e estudos</p>
+                <p class="text-xs text-slate-500">Bloco de notas pessoal organizado por categoria</p>
               </div>
+              <select id="filter-pessoal-nota-cat" onchange="renderPersonal()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none self-start sm:self-auto">
+                <option value="">Todas categorias</option>
+                <option value="Ideias">Ideias</option>
+                <option value="Reuniões">Reuniões</option>
+                <option value="Estudos">Estudos</option>
+                <option value="Lembretes">Lembretes</option>
+                <option value="Pessoal">Pessoal</option>
+              </select>
             </div>
 
             <form id="form-pessoal-nota" onsubmit="savePersonalNote(event)" class="space-y-2.5 bg-amber-50/40 p-4 rounded-xl border border-amber-100">
               <input type="hidden" id="pessoal-nota-id" />
-              <input id="pessoal-nota-titulo" type="text" required placeholder="Título da anotação..." class="w-full px-3.5 py-2 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <input id="pessoal-nota-titulo" type="text" required placeholder="Título da anotação..." class="sm:col-span-3 px-3.5 py-2 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" />
+                <select id="pessoal-nota-cat" class="px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+                  <option value="Ideias">Ideias</option>
+                  <option value="Reuniões">Reuniões</option>
+                  <option value="Estudos">Estudos</option>
+                  <option value="Lembretes">Lembretes</option>
+                  <option value="Pessoal">Pessoal</option>
+                </select>
+              </div>
               <textarea id="pessoal-nota-texto" rows="3" required placeholder="Escreva sua anotação aqui..." class="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"></textarea>
               <div class="flex items-center justify-end gap-2">
                 <button type="button" id="btn-cancel-nota" onclick="cancelEditPersonalNote()" class="hidden px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-xl">Cancelar edição</button>
@@ -1033,15 +1090,15 @@
       ];
       state.inspections = [];
       state.personalTasks = [
-        { id: 'pt1', titulo: 'Revisar planejamento financeiro do mês', done: false },
-        { id: 'pt2', titulo: 'Agendar consulta de rotina', done: true }
+        { id: 'pt1', titulo: 'Revisar planejamento financeiro do mês', categoria: 'Financeiro', done: false },
+        { id: 'pt2', titulo: 'Agendar consulta de rotina', categoria: 'Saúde', done: true }
       ];
       state.personalFinances = [
-        { id: 'pf1', desc: 'Pró-labore / Consultoria', val: 4500, tipo: 'receita' },
-        { id: 'pf2', desc: 'Aluguel / Contas fixas', val: 1200, tipo: 'despesa' }
+        { id: 'pf1', desc: 'Pró-labore / Consultoria', categoria: 'Salário / Pró-labore', val: 4500, tipo: 'receita' },
+        { id: 'pf2', desc: 'Aluguel / Contas fixas', categoria: 'Moradia', val: 1200, tipo: 'despesa' }
       ];
       state.personalNotes = [
-        { id: 'pn1', titulo: 'Ideias para a consultoria', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', updatedAt: formatDateBR(addDaysISO(0)) }
+        { id: 'pn1', titulo: 'Ideias para a consultoria', categoria: 'Ideias', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', updatedAt: formatDateBR(addDaysISO(0)) }
       ];
     }
 
@@ -2332,27 +2389,60 @@
     // ================= CONTROLE PESSOAL =================
     const formatBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+    const personalCatBadge = (cat) => {
+      const map = {
+        'Pessoal': 'bg-slate-100 text-slate-700',
+        'Saúde': 'bg-emerald-50 text-emerald-700',
+        'Estudos': 'bg-indigo-50 text-indigo-700',
+        'Casa': 'bg-sky-50 text-sky-700',
+        'Financeiro': 'bg-amber-50 text-amber-800',
+        'Lazer': 'bg-pink-50 text-pink-700',
+        'Salário / Pró-labore': 'bg-emerald-50 text-emerald-700',
+        'Moradia': 'bg-blue-50 text-blue-700',
+        'Alimentação': 'bg-orange-50 text-orange-700',
+        'Transporte': 'bg-cyan-50 text-cyan-700',
+        'Investimentos': 'bg-violet-50 text-violet-700',
+        'Ideias': 'bg-amber-100 text-amber-800',
+        'Reuniões': 'bg-blue-100 text-blue-800',
+        'Lembretes': 'bg-rose-100 text-rose-700',
+        'Outros': 'bg-slate-100 text-slate-600'
+      };
+      const label = cat || 'Geral';
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${map[label] || 'bg-slate-100 text-slate-600'}">${label}</span>`;
+    };
+
     window.renderPersonal = () => {
       const tList = document.getElementById('pessoal-tasks-list');
       const fList = document.getElementById('pessoal-fin-list');
       if (!tList || !fList) return;
 
+      const taskCatFilter = document.getElementById('filter-pessoal-task-cat')?.value || '';
+      const finCatFilter = document.getElementById('filter-pessoal-fin-cat')?.value || '';
+      const notaCatFilter = document.getElementById('filter-pessoal-nota-cat')?.value || '';
+
       const doneCount = state.personalTasks.filter(t => t.done).length;
       document.getElementById('kpi-pessoal-tarefas').textContent = state.personalTasks.length;
       document.getElementById('kpi-pessoal-concluidas').textContent = doneCount;
 
-      if (state.personalTasks.length === 0) {
-        tList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhuma tarefa pessoal cadastrada.</p>`;
+      const filteredTasks = taskCatFilter
+        ? state.personalTasks.filter(t => (t.categoria || 'Pessoal') === taskCatFilter)
+        : state.personalTasks;
+
+      if (filteredTasks.length === 0) {
+        tList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhuma tarefa encontrada nesta categoria.</p>`;
       } else {
-        tList.innerHTML = state.personalTasks.map(t => `
+        tList.innerHTML = filteredTasks.map(t => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-50">
             <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
               <input type="checkbox" ${t.done ? 'checked' : ''} onchange="togglePersonalTask('${t.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
               <span class="text-sm truncate ${t.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${t.titulo}</span>
             </label>
-            <button onclick="deletePersonalTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Remover">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${personalCatBadge(t.categoria || 'Pessoal')}
+              <button onclick="deletePersonalTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Remover">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
         `).join('');
       }
@@ -2367,14 +2457,21 @@
       saldoEl.textContent = formatBRL(saldo);
       saldoEl.className = `text-2xl font-extrabold ${saldo >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
-      if (state.personalFinances.length === 0) {
-        fList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum lançamento financeiro ainda.</p>`;
+      const filteredFin = finCatFilter
+        ? state.personalFinances.filter(f => (f.categoria || 'Outros') === finCatFilter)
+        : state.personalFinances;
+
+      if (filteredFin.length === 0) {
+        fList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Nenhum lançamento encontrado nesta categoria.</p>`;
       } else {
-        fList.innerHTML = state.personalFinances.map(f => `
+        fList.innerHTML = filteredFin.map(f => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70">
             <div class="min-w-0">
               <p class="text-sm font-medium text-slate-800 truncate">${f.desc}</p>
-              <span class="text-[10px] font-bold uppercase ${f.tipo === 'receita' ? 'text-emerald-600' : 'text-rose-600'}">${f.tipo}</span>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[10px] font-bold uppercase ${f.tipo === 'receita' ? 'text-emerald-600' : 'text-rose-600'}">${f.tipo}</span>
+                ${personalCatBadge(f.categoria || 'Outros')}
+              </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-sm font-bold ${f.tipo === 'receita' ? 'text-emerald-600' : 'text-rose-600'}">${f.tipo === 'receita' ? '+' : '-'} ${formatBRL(f.val)}</span>
@@ -2389,16 +2486,21 @@
       // Anotações
       const nList = document.getElementById('pessoal-notas-list');
       if (nList) {
-        if (state.personalNotes.length === 0) {
-          nList.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">Nenhuma anotação criada ainda.</div>`;
+        const filteredNotes = notaCatFilter
+          ? state.personalNotes.filter(n => (n.categoria || 'Pessoal') === notaCatFilter)
+          : state.personalNotes;
+
+        if (filteredNotes.length === 0) {
+          nList.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">Nenhuma anotação encontrada nesta categoria.</div>`;
         } else {
-          nList.innerHTML = state.personalNotes.map(n => `
+          nList.innerHTML = filteredNotes.map(n => `
             <div class="p-4 rounded-xl border border-amber-200/80 bg-amber-50/40 flex flex-col justify-between gap-3">
               <div>
-                <div class="flex items-start justify-between gap-2 mb-1.5">
-                  <h4 class="font-bold text-slate-800 text-sm leading-snug">${n.titulo}</h4>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  ${personalCatBadge(n.categoria || 'Pessoal')}
                   <span class="text-[10px] text-slate-400 whitespace-nowrap">${n.updatedAt || ''}</span>
                 </div>
+                <h4 class="font-bold text-slate-800 text-sm leading-snug mb-1">${n.titulo}</h4>
                 <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${n.texto}</p>
               </div>
               <div class="flex items-center justify-end gap-1 pt-2 border-t border-amber-200/50">
@@ -2417,9 +2519,10 @@
     window.addPersonalTask = (e) => {
       e.preventDefault();
       const input = document.getElementById('pessoal-task-input');
+      const categoria = document.getElementById('pessoal-task-cat').value;
       const titulo = input.value.trim();
       if (!titulo) return;
-      state.personalTasks.unshift({ id: 'pt_' + Date.now(), titulo, done: false });
+      state.personalTasks.unshift({ id: 'pt_' + Date.now(), titulo, categoria, done: false });
       input.value = '';
       renderPersonal();
       showToast('Tarefa pessoal adicionada!');
@@ -2440,9 +2543,10 @@
       e.preventDefault();
       const desc = document.getElementById('pessoal-fin-desc').value.trim();
       const val = parseFloat(document.getElementById('pessoal-fin-val').value);
+      const categoria = document.getElementById('pessoal-fin-cat').value;
       const tipo = document.getElementById('pessoal-fin-tipo').value;
       if (!desc || isNaN(val) || val <= 0) return;
-      state.personalFinances.unshift({ id: 'pf_' + Date.now(), desc, val, tipo });
+      state.personalFinances.unshift({ id: 'pf_' + Date.now(), desc, val, categoria, tipo });
       document.getElementById('pessoal-fin-desc').value = '';
       document.getElementById('pessoal-fin-val').value = '';
       renderPersonal();
@@ -2458,16 +2562,17 @@
       e.preventDefault();
       const id = document.getElementById('pessoal-nota-id').value;
       const titulo = document.getElementById('pessoal-nota-titulo').value.trim();
+      const categoria = document.getElementById('pessoal-nota-cat').value;
       const texto = document.getElementById('pessoal-nota-texto').value.trim();
       if (!titulo || !texto) return;
       const updatedAt = formatDateBR(addDaysISO(0));
 
       if (id) {
         const idx = state.personalNotes.findIndex(n => n.id === id);
-        if (idx > -1) state.personalNotes[idx] = { id, titulo, texto, updatedAt };
+        if (idx > -1) state.personalNotes[idx] = { id, titulo, categoria, texto, updatedAt };
         showToast('Anotação atualizada!');
       } else {
-        state.personalNotes.unshift({ id: 'pn_' + Date.now(), titulo, texto, updatedAt });
+        state.personalNotes.unshift({ id: 'pn_' + Date.now(), titulo, categoria, texto, updatedAt });
         showToast('Anotação salva!');
       }
       cancelEditPersonalNote();
@@ -2479,6 +2584,7 @@
       if (!n) return;
       document.getElementById('pessoal-nota-id').value = n.id;
       document.getElementById('pessoal-nota-titulo').value = n.titulo;
+      document.getElementById('pessoal-nota-cat').value = n.categoria || 'Pessoal';
       document.getElementById('pessoal-nota-texto').value = n.texto;
       document.getElementById('btn-save-nota').textContent = 'Atualizar Anotação';
       document.getElementById('btn-cancel-nota').classList.remove('hidden');
