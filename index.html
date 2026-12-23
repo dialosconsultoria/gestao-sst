@@ -1042,6 +1042,16 @@
     let db = null;
     let auth = null;
 
+    // Configuração do Firebase para sincronização em nuvem (GitHub Pages / celular / PC)
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDvry-VO58W05nNhL0wmMcN9xkCnDIYeZ4",
+      authDomain: "gestao-sst-ae5ec.firebaseapp.com",
+      projectId: "gestao-sst-ae5ec",
+      storageBucket: "gestao-sst-ae5ec.firebasestorage.app",
+      messagingSenderId: "201962375939",
+      appId: "1:201962375939:web:e27335837ed4b554553736"
+    };
+
     const colRef = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
     const docRef = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
 
@@ -1150,8 +1160,11 @@
     async function initApp() {
       const hasLocal = loadLocal();
       try {
-        if (typeof __firebase_config !== 'undefined') {
-          const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : DEFAULT_FIREBASE_CONFIG;
+
+        if (firebaseConfig && firebaseConfig.apiKey) {
           const app = initializeApp(firebaseConfig);
           auth = getAuth(app);
           db = getFirestore(app);
