@@ -587,7 +587,23 @@
                   <option value="Estudos">Estudos</option>
                   <option value="Casa">Casa</option>
                   <option value="Lazer">Lazer</option>
+                  <option value="Outros">Outros</option>
                 </select>
+                <button type="button" onclick="clearCompletedPersonalTasks()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors">Limpar concluídas</button>
+              </div>
+            </div>
+            <form onsubmit="addPersonalTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input type="hidden" id="pessoal-task-edit-id" />
+              <input id="pessoal-task-input" type="text" required placeholder="Ex: Estudar NR-12, agendar consulta, organizar semana..." class="sm:col-span-5 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600" />
+              <select id="pessoal-task-cat" class="sm:col-span-3 px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none">
+                <option value="Pessoal">Pessoal</option>
+                <option value="Profissional">Profissional</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Estudos">Estudos</option>
+                <option value="Casa">Casa</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Outros">Outros</option>
+              </select>
                 <button type="button" onclick="clearCompletedPersonalTasks()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors">Limpar concluídas</button>
               </div>
             </div>
@@ -755,6 +771,32 @@
           <textarea id="task-obs" rows="3" placeholder="Detalhes adicionais, setor, número de colaboradores, etc." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20"></textarea>
         </div>
 
+        <!-- Valor / Custo da Tarefa -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Valor / Custo da Tarefa (R$)</label>
+            <input id="task-valor" type="number" step="0.01" min="0" placeholder="Ex: 1500.00" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600" />
+            <p class="text-[10px] text-slate-400 mt-1">Somado automaticamente ao custo total do projeto.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Anexos (PDF, Imagens, Docs)</label>
+            <label class="cursor-pointer w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition-colors">
+              <i data-lucide="paperclip" class="w-4 h-4"></i>
+              <span>Adicionar Anexo (máx. 500 KB)</span>
+              <input id="task-anexo-input" type="file" multiple class="hidden" onchange="handleTaskAttachment(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Lista de Anexos da Tarefa -->
+        <div id="task-anexos-container" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="paperclip" class="w-3.5 h-3.5 text-sst-dark"></i>
+            Arquivos Anexados (<span id="task-anexos-count">0</span>)
+          </p>
+          <div id="task-anexos-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+        </div>
+
         <!-- Checklist / Subtarefas -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -765,39 +807,14 @@
             <span id="task-subtasks-count" class="text-[11px] font-semibold text-slate-500">0/0</span>
           </div>
           <div class="flex gap-2">
-            <input id="task-subtask-input" type="text" placeholder="Ex: Realizar visita técnica, enviar ART..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <input id="task-subtask-input" type="text" placeholder="Ex: Certificação, auditor, hospedagem..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <input id="task-subtask-valor" type="number" step="0.01" min="0" placeholder="R$ 0,00" onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="w-28 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
             <button type="button" onclick="addTaskSubtask()" class="px-3 py-2 bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold rounded-lg">Adicionar</button>
           </div>
           <div id="task-subtasks-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-        </div>
-
-        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeModal('modal-task')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Tarefa</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================= MODAL: PROJETO ================= -->
-  <div id="modal-project" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto">
-      <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
-        <h3 id="modal-project-title" class="text-lg font-bold text-slate-800">Novo Projeto SST</h3>
-        <button onclick="closeModal('modal-project')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form id="form-project" onsubmit="saveProject(event)" class="p-5 space-y-4">
-        <input type="hidden" id="project-id" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Código *</label>
-            <input id="project-codigo" type="text" required placeholder="PRJ-001" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nome do Projeto *</label>
-            <input id="project-nome" type="text" required placeholder="Ex: Renovação PGR/PCMSO 2027" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 text-[11px]">
+            <span class="font-semibold text-slate-600">Soma das subtarefas:</span>
+            <span id="task-subtasks-total" class="font-bold text-emerald-700">R$ 0,00</span>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -863,6 +880,10 @@
           </div>
           <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
             <div id="detail-proj-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+            <span class="text-xs font-semibold text-slate-600">Custo Total Estimado (soma das tarefas)</span>
+            <span id="detail-proj-cost" class="text-sm font-extrabold text-emerald-700">R$ 0,00</span>
           </div>
           <p id="detail-proj-desc" class="text-xs text-slate-600 pt-1"></p>
         </div>
@@ -1157,6 +1178,7 @@
       signatureDirty: false,
       confirmCallback: null,
       tempSubtasks: [],
+      tempAnexos: [],
       calendarDate: new Date()
     };
 
@@ -1182,6 +1204,17 @@
       d.setDate(d.getDate() + days);
       return d.toISOString().split('T')[0];
     };
+
+    function daysUntil(iso) {
+      if (!iso) return 999;
+      const datePart = String(iso).split('T')[0];
+      const parts = datePart.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return 999;
+      const target = new Date(parts[0], parts[1] - 1, parts[2]);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
 
     function formatDateBR(val) {
       if (!val) return '-';
@@ -1259,7 +1292,7 @@
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
           const data = JSON.parse(ev.target.result);
           if (Array.isArray(data.clients)) state.clients = data.clients;
@@ -1271,8 +1304,17 @@
           if (Array.isArray(data.personalTasks)) state.personalTasks = data.personalTasks;
           if (Array.isArray(data.personalNotes)) state.personalNotes = data.personalNotes;
           saveLocal();
+          if (state.user && db) {
+            await syncCollectionToFirestore('sst_clients', state.clients);
+            await syncCollectionToFirestore('sst_team', state.team);
+            await syncCollectionToFirestore('sst_projects', state.projects);
+            await syncCollectionToFirestore('sst_tasks', state.tasks);
+            await syncCollectionToFirestore('sst_inspections', state.inspections);
+            await syncCollectionToFirestore('sst_bills', state.bills);
+            await syncPersonalToFirestore();
+          }
           renderAll();
-          showToast('Backup restaurado com sucesso!');
+          showToast(state.user ? 'Backup restaurado e sincronizado na nuvem!' : 'Backup restaurado com sucesso!');
         } catch (err) {
           console.error(err);
           showToast('Arquivo de backup inválido.');
@@ -1283,56 +1325,25 @@
       reader.readAsText(file);
     };
 
-    async function initApp() {
-      const hasLocal = loadLocal();
-      try {
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-          ? JSON.parse(__firebase_config)
-          : DEFAULT_FIREBASE_CONFIG;
-
-        if (firebaseConfig && firebaseConfig.apiKey) {
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          state.user = auth.currentUser;
-          await seedInitialDataIfEmpty();
-          if (state.personalTasks.length === 0 && state.personalNotes.length === 0) {
-            loadLocalPersonalSeed();
-          }
-          attachListeners();
-          updateSyncStatus(true, 'Sincronizado', 'Nuvem + backup local');
-        } else {
-          if (!hasLocal) {
-            loadLocalFallbackSeed();
-            saveLocal();
-          }
-          updateSyncStatus(true, 'Salvo no Navegador', 'Use Backup para guardar');
-        }
-      } catch (err) {
-        console.error('Erro ao inicializar Firebase:', err);
-        if (!hasLocal) {
-          loadLocalFallbackSeed();
-          saveLocal();
-        }
-        updateSyncStatus(true, 'Salvo no Navegador', 'Use Backup para guardar');
+    async function syncCollectionToFirestore(colName, items) {
+      if (!state.user || !db || !Array.isArray(items)) return;
+      for (const item of items) {
+        const { id, ...rest } = item;
+        const docId = id || `${colName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        await setDoc(docRef(colName, docId), rest);
       }
-      renderAll();
     }
 
-    function updateSyncStatus(ok, text, sub = 'Salvo automaticamente') {
-      const dot = document.getElementById('sync-dot');
-      const label = document.getElementById('sync-text');
-      const subEl = document.getElementById('sync-sub');
-      if (dot && label) {
-        dot.className = `w-2.5 h-2.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}`;
-        label.textContent = text;
-        if (subEl) subEl.textContent = sub;
+    async function syncPersonalToFirestore() {
+      if (!state.user || !db) return;
+      try {
+        await setDoc(docRef('sst_personal', 'data'), {
+          personalTasks: state.personalTasks,
+          personalNotes: state.personalNotes,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.warn('Erro ao sincronizar módulo pessoal:', err);
       }
     }
 
@@ -1348,26 +1359,64 @@
 
     function loadLocalFallbackSeed() {
       state.clients = [
-        { id: 'c1', razaoSocial: 'Metalúrgica Silva LTDA', cnpj: '12.345.678/0001-90', grauRisco: 3, endereco: 'Av. Industrial, 1200 - Distrito Industrial', responsavel: 'Roberto Silva', telefone: '(79) 99912-3456', email: 'rh@metalurgicasilva.com.br' },
-        { id: 'c2', razaoSocial: 'Supermercado Bom Preço', cnpj: '98.765.432/0001-10', grauRisco: 2, endereco: 'Rua Central, 450 - Centro', responsavel: 'Mariana Souza', telefone: '(79) 99876-5432', email: 'gerencia@bompreco.com.br' }
+        { id: '3Ge5bSkCkEkuibwIIy52', telefone: '22997617203', responsavel: 'Samuel Pereira Júnior', email: 'samuel@sampeengenharia.com', razaoSocial: 'SAMPE ENGENHARIA LTDA', cnpj: '33.189.476/0001-71', endereco: 'AVENIDA AGENOR CALDAS, nº 193, SALA 204, IMBETIBA, MACAE - RJ', grauRisco: 1 },
+        { id: 'Fo8aC0aZFQffuwin2Lx9', responsavel: 'Paula Scofando', endereco: 'AVENIDA BENTO PESSANHA, nº 800, QUIOSQ23, BAIRRO DA GLORIA, MACAE - RJ', email: 'paula.scofano07@gmail.com', telefone: '2299963496', razaoSocial: 'DOCE DO CEU CONFEITARIA LTDA', grauRisco: 2, cnpj: '65.670.490/0001-89' },
+        { id: 'c_metalurgica_silva', telefone: '22999933379', grauRisco: 3, email: 'rkequipamentos@outlook.com.br', razaoSocial: 'R L LAGUARDIA SERVICOS DE MANUTENCAO DE MAQUINAS E EQUIPAMENTOS LTDA', cnpj: '63.245.508/0001-70', endereco: 'RUA 47, nº 101, CASA 03, RES PRAIA ANCORA, RIO DAS OSTRAS - RJ', responsavel: 'Rodrigo de Lima Laguardia' },
+        { id: 'c_supermercado_bom_preco', email: 'leonardo@daumen.com.br', cnpj: '46.289.848/0001-83', telefone: '22992081822', razaoSocial: 'DAUMEN TREINAMENTOS INDUSTRIAIS E CURSOS NORMATIVOS LTDA', endereco: 'RUA DOUTORA MARLENE BRASILEIRO MARTINS, nº 315, VALE ENCANTADO, MACAE - RJ', grauRisco: 2, responsavel: 'Leonardo Freitas' },
+        { id: 'mFbLLbCg4F7xDgTqugrl', telefone: '22997358968', email: 'streetsoundtuning@hotmail.com', cnpj: '55.952.613/0001-10', razaoSocial: 'A LOPES CARDOZO LANCHONETE BURGERS', responsavel: 'Amanda', grauRisco: 1, endereco: 'COSTA DO SOL, MACAE - RJ' }
       ];
       state.team = [
-        { id: 'e1', nome: 'João Pereira', email: 'joao@consultoriasst.com.br', cargo: 'Técnico de Segurança', registro: 'MTE 0001234' },
-        { id: 'e2', nome: 'Ana Costa', email: 'ana@consultoriasst.com.br', cargo: 'Engenheiro de Segurança', registro: 'CREA 0005678' }
+        { id: 'e_joao_pereira', registro: 'MTE 0045021', cargo: 'Técnico de Segurança', email: 'carlos@dialos.com.br', nome: 'CARLOS EDUARDO TELES DOS SANTOS' }
       ];
       state.projects = [
-        { id: 'p1', codigo: 'PRJ-001', nome: 'Renovação PGR/PCMSO 2027', clienteId: 'c1', responsavelId: 'e2', dataInicio: addDaysISO(-10), prazo: addDaysISO(20), status: 'Em Andamento', descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.' },
-        { id: 'p2', codigo: 'PRJ-002', nome: 'Adequação NR-35 e Treinamentos', clienteId: 'c1', responsavelId: 'e1', dataInicio: addDaysISO(-5), prazo: addDaysISO(30), status: 'Em Andamento', descricao: 'Inspeção de linhas de vida e reciclagem da equipe de manutenção.' },
-        { id: 'p3', codigo: 'PRJ-003', nome: 'Gestão eSocial SST', clienteId: 'c2', responsavelId: 'e1', dataInicio: addDaysISO(-15), prazo: addDaysISO(12), status: 'Aguardando Cliente', descricao: 'Fechamento e transmissão dos eventos S-2210, S-2220 e S-2240.' }
+        { id: 'jO5HaVEkZitxpK7FaVax', codigo: 'PRJ-002', nome: 'ISO 9001', clienteId: '3Ge5bSkCkEkuibwIIy52', responsavelId: 'e_joao_pereira', dataInicio: '2026-12-25', prazo: '2027-01-24', status: 'Em Andamento', descricao: '' },
+        { id: 'p_prj001', status: 'Em Andamento', prazo: '2027-01-12', dataInicio: '2026-12-13', descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.', responsavelId: 'e_joao_pereira', nome: 'Renovação PGR/PCMSO 2027', clienteId: 'c_metalurgica_silva', codigo: 'PRJ-001' }
       ];
       state.tasks = [
-        { id: 't1', titulo: 'Levantamento de Riscos no Setor de Solda', clienteId: 'c1', projetoId: 'p1', tipo: 'PGR', responsavelId: 'e2', dataInicio: addDaysISO(-8), prazo: addDaysISO(-2), status: 'Concluído', prioridade: 'Alta', observacoes: 'Coleta de ruído e fumos metálicos concluída.' },
-        { id: 't2', titulo: 'Renovação Anual do PGR e Inventário de Riscos', clienteId: 'c1', projetoId: 'p1', tipo: 'PGR', responsavelId: 'e2', dataInicio: addDaysISO(-5), prazo: addDaysISO(3), status: 'Em Andamento', prioridade: 'Urgente', observacoes: 'Revisar medições de ruído no setor de solda e caldeiraria.' },
-        { id: 't3', titulo: 'Treinamento NR-35 (Trabalho em Altura)', clienteId: 'c1', projetoId: 'p2', tipo: 'Treinamento', responsavelId: 'e1', dataInicio: addDaysISO(-2), prazo: addDaysISO(10), status: 'A Fazer', prioridade: 'Alta', observacoes: 'Turma de 12 colaboradores da manutenção.' },
-        { id: 't4', titulo: 'Envio de Evento S-2240 ao eSocial', clienteId: 'c2', projetoId: 'p3', tipo: 'eSocial', responsavelId: 'e1', dataInicio: addDaysISO(-10), prazo: addDaysISO(5), status: 'Aguardando Cliente', prioridade: 'Média', observacoes: 'Aguardando retorno da lista atualizada de funções.' }
+        {
+          id: 'Vfk1fnWNvH61Ueq6z72u',
+          status: 'A Fazer',
+          prazo: '2027-01-08',
+          titulo: 'Elaboração e envio do PGR/PCMSO',
+          responsavelId: 'e_joao_pereira',
+          observacoes: '',
+          subtarefas: [
+            { id: 'st_1798214288493', done: false, titulo: 'Elaboração do PGR', valor: 0 },
+            { id: 'st_1798214293981', done: false, titulo: 'Elaboração do PCMSO', valor: 0 }
+          ],
+          clienteId: 'c_metalurgica_silva',
+          prioridade: 'Média',
+          tipo: 'PGR',
+          dataInicio: '2026-12-25',
+          projetoId: 'p_prj001',
+          valor: 0
+        },
+        {
+          id: 'cvxIe0K03u5bBcsOxs4e',
+          status: 'A Fazer',
+          prazo: '2026-12-31',
+          titulo: 'Levantamento dos documentos necessários',
+          projetoId: 'jO5HaVEkZitxpK7FaVax',
+          clienteId: '3Ge5bSkCkEkuibwIIy52',
+          prioridade: 'Média',
+          dataInicio: '2026-12-23',
+          tipo: 'Visita Técnica',
+          subtarefas: [
+            { id: 'st_1798214477381', titulo: 'Cotação com outras empresas', done: false, valor: 0 }
+          ],
+          observacoes: '',
+          responsavelId: 'e_joao_pereira',
+          valor: 0
+        }
       ];
       state.inspections = [];
-      loadLocalPersonalSeed();
+      state.bills = [];
+      state.personalTasks = [
+        { id: 'pt1', titulo: 'Revisar planejamento da semana', categoria: 'Profissional', prazo: '2026-12-25', done: false }
+      ];
+      state.personalNotes = [
+        { id: 'pn1', titulo: 'Ideias para a consultoria', categoria: 'Ideias', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', updatedAt: '23/12/2026' }
+      ];
     }
 
     async function seedInitialDataIfEmpty() {
@@ -1462,6 +1511,16 @@
         renderBills();
         renderCalendar();
       });
+      onSnapshot(docRef('sst_personal', 'data'), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          if (Array.isArray(d.personalTasks)) state.personalTasks = d.personalTasks;
+          if (Array.isArray(d.personalNotes)) state.personalNotes = d.personalNotes;
+          saveLocal();
+          renderPersonal();
+          renderCalendar();
+        }
+      }, (err) => console.warn('Erro ao ouvir módulo pessoal:', err));
     }
 
     // Auxiliares
@@ -1474,12 +1533,14 @@
       const done = tasks.filter(t => t.status === 'Concluído').length;
       return { total: tasks.length, done, pct: Math.round((done / tasks.length) * 100) };
     };
-    const daysUntil = (iso) => {
-      if (!iso) return 999;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(iso + 'T00:00:00');
-      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    const getProjectCost = (projectId) => {
+      return state.tasks
+        .filter(t => t.projetoId === projectId)
+        .reduce((acc, t) => acc + (parseFloat(t.valor) || 0), 0);
+    };
+    const formatMoneyBR = (val) => {
+      const num = parseFloat(val) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     };
 
     const priorityBadge = (p) => {
@@ -1806,6 +1867,10 @@
                 <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
                   <div class="h-full ${prog.pct === 100 ? 'bg-emerald-500' : 'bg-sst-dark'} rounded-full transition-all duration-300" style="width: ${prog.pct}%"></div>
                 </div>
+                <div class="flex items-center justify-between text-xs pt-1.5">
+                  <span class="text-slate-500">Custo estimado:</span>
+                  <span class="font-bold text-emerald-700">${formatMoneyBR(getProjectCost(p.id))}</span>
+                </div>
               </div>
             </div>
 
@@ -1916,6 +1981,8 @@
       document.getElementById('detail-proj-cliente').textContent = `${getClientName(p.clienteId)} • Resp: ${getTeamName(p.responsavelId)}`;
       document.getElementById('detail-proj-pct').textContent = `${prog.pct}% (${prog.done}/${prog.total})`;
       document.getElementById('detail-proj-bar').style.width = `${prog.pct}%`;
+      const costEl = document.getElementById('detail-proj-cost');
+      if (costEl) costEl.textContent = formatMoneyBR(getProjectCost(projectId));
       document.getElementById('detail-proj-desc').textContent = p.descricao || 'Sem descrição adicional.';
       document.getElementById('detail-proj-task-count').textContent = tasks.length;
 
@@ -1937,7 +2004,10 @@
               </div>
               <p class="text-sm font-semibold text-slate-800 truncate">${t.titulo}</p>
             </div>
-            <span class="text-xs text-slate-500 whitespace-nowrap">${formatDateBR(t.prazo)}</span>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-xs text-slate-500 whitespace-nowrap">${formatDateBR(t.prazo)}</span>
+              ${Number(t.valor) > 0 ? `<span class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">${formatMoneyBR(t.valor)}</span>` : ''}
+            </div>
           </div>
         `).join('');
       }
@@ -2016,6 +2086,17 @@
                     <p class="text-[11px] font-semibold text-slate-600 bg-slate-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded mb-2 mr-1">
                       <i data-lucide="list-checks" class="w-3 h-3 text-sst-dark"></i>
                       ${t.subtarefas.filter(s => s.done).length}/${t.subtarefas.length} etapas
+                    </p>
+                  ` : ''}
+                  ${Number(t.valor) > 0 ? `
+                    <p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 inline-flex items-center gap-1 px-1.5 py-0.5 rounded mb-2 mr-1">
+                      ${formatMoneyBR(t.valor)}
+                    </p>
+                  ` : ''}
+                  ${Array.isArray(t.anexos) && t.anexos.length > 0 ? `
+                    <p class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 inline-flex items-center gap-1 px-1.5 py-0.5 rounded mb-2 mr-1">
+                      <i data-lucide="paperclip" class="w-3 h-3"></i>
+                      ${t.anexos.length}
                     </p>
                   ` : ''}
                   ${t.projetoId && getProject(t.projetoId) ? `
@@ -2106,6 +2187,7 @@
       document.getElementById('form-task').reset();
       document.getElementById('task-id').value = id;
       state.tempSubtasks = [];
+      state.tempAnexos = [];
       if (id) {
         const t = state.tasks.find(x => x.id === id);
         if (!t) return;
@@ -2120,7 +2202,9 @@
         document.getElementById('task-inicio').value = t.dataInicio || '';
         document.getElementById('task-prazo').value = t.prazo || '';
         document.getElementById('task-obs').value = t.observacoes || '';
+        document.getElementById('task-valor').value = t.valor !== undefined && t.valor !== '' ? t.valor : '';
         state.tempSubtasks = Array.isArray(t.subtarefas) ? t.subtarefas.map(s => ({ ...s })) : [];
+        state.tempAnexos = Array.isArray(t.anexos) ? t.anexos.map(a => ({ ...a })) : [];
       } else {
         document.getElementById('modal-task-title').textContent = 'Nova Tarefa SST';
         const cid = presetClientId || document.getElementById('task-cliente').value;
@@ -2130,15 +2214,81 @@
         document.getElementById('task-prazo').value = addDaysISO(7);
       }
       renderTaskSubtasks();
+      renderTaskAnexos();
       openModal('modal-task');
+    };
+
+    window.handleTaskAttachment = (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const maxBytes = 500 * 1024; // 500 KB por anexo (mantém Firestore rápido e dentro do limite de 1 MB/doc)
+      files.forEach(file => {
+        if (file.size > maxBytes) {
+          showToast(`"${file.name}" excede 500 KB. Comprima o arquivo antes de anexar.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.tempAnexos.push({
+            id: 'ax_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            type: file.type || 'application/octet-stream',
+            size: file.size,
+            dataUrl: ev.target.result
+          });
+          renderTaskAnexos();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    };
+
+    window.renderTaskAnexos = () => {
+      const container = document.getElementById('task-anexos-container');
+      const list = document.getElementById('task-anexos-list');
+      const countEl = document.getElementById('task-anexos-count');
+      if (!container || !list) return;
+      if (countEl) countEl.textContent = state.tempAnexos.length;
+      if (state.tempAnexos.length === 0) {
+        container.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      list.innerHTML = state.tempAnexos.map((a, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <a href="${a.dataUrl}" download="${a.name}" class="flex items-center gap-2 text-xs text-sst-dark hover:underline truncate flex-1 min-w-0" title="Clique para baixar ${a.name}">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">${a.name}</span>
+          </a>
+          <button type="button" onclick="removeTaskAnexo(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded" title="Remover anexo">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    };
+
+    window.removeTaskAnexo = (idx) => {
+      state.tempAnexos.splice(idx, 1);
+      renderTaskAnexos();
     };
 
     window.renderTaskSubtasks = () => {
       const list = document.getElementById('task-subtasks-list');
       const countEl = document.getElementById('task-subtasks-count');
+      const totalEl = document.getElementById('task-subtasks-total');
+      const taskValorInput = document.getElementById('task-valor');
       if (!list) return;
       const done = state.tempSubtasks.filter(s => s.done).length;
       if (countEl) countEl.textContent = `${done}/${state.tempSubtasks.length}`;
+
+      const somaSubtarefas = state.tempSubtasks.reduce((acc, s) => acc + (parseFloat(s.valor) || 0), 0);
+      if (totalEl) totalEl.textContent = formatMoneyBR(somaSubtarefas);
+      if (taskValorInput && somaSubtarefas > 0) {
+        taskValorInput.value = somaSubtarefas.toFixed(2);
+      }
+
       if (state.tempSubtasks.length === 0) {
         list.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Nenhuma etapa adicionada.</p>`;
         return;
@@ -2149,6 +2299,7 @@
             <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleTaskSubtask(${idx})" class="w-3.5 h-3.5 rounded text-sst-dark" />
             <span class="text-xs truncate ${s.done ? 'line-through text-slate-400' : 'text-slate-700'}">${s.titulo}</span>
           </label>
+          <input type="number" step="0.01" min="0" value="${s.valor !== undefined && s.valor !== '' ? s.valor : ''}" placeholder="R$ 0,00" onchange="updateTaskSubtaskValor(${idx}, this.value)" class="w-24 px-2 py-1 text-[11px] border border-slate-200 rounded bg-slate-50 focus:bg-white focus:outline-none text-right" title="Valor desta subtarefa" />
           <button type="button" onclick="removeTaskSubtask(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
@@ -2159,16 +2310,19 @@
 
     window.addTaskSubtask = () => {
       const input = document.getElementById('task-subtask-input');
+      const valorInput = document.getElementById('task-subtask-valor');
       const titulo = input.value.trim();
       if (!titulo) return;
-      state.tempSubtasks.push({ id: 'st_' + Date.now(), titulo, done: false });
+      const valor = valorInput && valorInput.value !== '' ? parseFloat(valorInput.value) || 0 : 0;
+      state.tempSubtasks.push({ id: 'st_' + Date.now(), titulo, done: false, valor });
       input.value = '';
+      if (valorInput) valorInput.value = '';
       renderTaskSubtasks();
     };
 
-    window.toggleTaskSubtask = (idx) => {
+    window.updateTaskSubtaskValor = (idx, val) => {
       if (state.tempSubtasks[idx]) {
-        state.tempSubtasks[idx].done = !state.tempSubtasks[idx].done;
+        state.tempSubtasks[idx].valor = val !== '' ? parseFloat(val) || 0 : 0;
         renderTaskSubtasks();
       }
     };
@@ -2181,6 +2335,7 @@
     window.saveTask = async (e) => {
       e.preventDefault();
       const id = document.getElementById('task-id').value;
+      const valorRaw = document.getElementById('task-valor').value;
       const data = {
         titulo: document.getElementById('task-titulo').value.trim(),
         clienteId: document.getElementById('task-cliente').value,
@@ -2192,6 +2347,8 @@
         dataInicio: document.getElementById('task-inicio').value,
         prazo: document.getElementById('task-prazo').value,
         observacoes: document.getElementById('task-obs').value.trim(),
+        valor: valorRaw !== '' ? parseFloat(valorRaw) : 0,
+        anexos: state.tempAnexos,
         subtarefas: state.tempSubtasks
       };
       if (state.user) {
@@ -3181,6 +3338,7 @@
       input.value = '';
       prazoInput.value = '';
       saveLocal();
+      syncPersonalToFirestore();
       renderPersonal();
       renderCalendar();
     };
@@ -3210,6 +3368,7 @@
       if (completed === 0) return showToast('Nenhuma tarefa concluída para limpar.');
       state.personalTasks = state.personalTasks.filter(t => !t.done);
       saveLocal();
+      syncPersonalToFirestore();
       renderPersonal();
       renderCalendar();
       showToast(`${completed} tarefa(s) concluída(s) removida(s).`);
@@ -3219,6 +3378,7 @@
       const t = state.personalTasks.find(x => x.id === id);
       if (t) t.done = !t.done;
       saveLocal();
+      syncPersonalToFirestore();
       renderPersonal();
       renderCalendar();
     };
@@ -3226,6 +3386,7 @@
     window.deletePersonalTask = (id) => {
       state.personalTasks = state.personalTasks.filter(x => x.id !== id);
       saveLocal();
+      syncPersonalToFirestore();
       renderPersonal();
       renderCalendar();
     };
@@ -3235,6 +3396,7 @@
       if (!n) return;
       n.pinned = !n.pinned;
       saveLocal();
+      syncPersonalToFirestore();
       renderPersonal();
     };
 
@@ -3257,6 +3419,7 @@
       }
       cancelEditPersonalNote();
       saveLocal();
+      syncPersonalToFirestore();
       renderPersonal();
     };
 
@@ -3282,9 +3445,52 @@
     window.deletePersonalNote = (id) => {
       state.personalNotes = state.personalNotes.filter(x => x.id !== id);
       saveLocal();
+      syncPersonalToFirestore();
       renderPersonal();
       showToast('Anotação removida.');
     };
+
+    async function initApp() {
+      const syncDot = document.getElementById('sync-dot');
+      const syncText = document.getElementById('sync-text');
+      const syncSub = document.getElementById('sync-sub');
+
+      const hasLocal = loadLocal();
+      if (!hasLocal || (state.clients.length === 0 && state.tasks.length === 0 && state.projects.length === 0)) {
+        loadLocalFallbackSeed();
+        saveLocal();
+      }
+      renderAll();
+
+      try {
+        const cfg = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : DEFAULT_FIREBASE_CONFIG;
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          state.user = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          state.user = cred.user;
+        }
+
+        if (syncDot) syncDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        if (syncText) syncText.textContent = 'Sincronizado';
+        if (syncSub) syncSub.textContent = 'Nuvem + backup local';
+
+        await seedInitialDataIfEmpty();
+        attachListeners();
+      } catch (err) {
+        console.warn('Modo local ativo (Firebase indisponível):', err);
+        if (syncDot) syncDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        if (syncText) syncText.textContent = 'Salvo no Navegador';
+        if (syncSub) syncSub.textContent = 'Backup local ativo';
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       initApp();
