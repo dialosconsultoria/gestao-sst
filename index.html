@@ -795,6 +795,54 @@
             <button type="button" onclick="addTaskLinkAnexo()" class="sm:col-span-2 px-3 py-2 bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold rounded-lg transition-colors">Anexar</button>
           </div>
         </div>
+
+        <!-- Checklist de Subtarefas com Valor -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <label class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-sst-dark"></i>
+            Checklist de Subtarefas (valores somados automaticamente na tarefa)
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="task-subtask-input" type="text" placeholder="Nova subtarefa (ex: Auditoria externa)" onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="sm:col-span-7 px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <input id="task-subtask-valor" type="number" step="0.01" min="0" placeholder="R$ (opcional)" onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="sm:col-span-3 px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <button type="button" onclick="addTaskSubtask()" class="sm:col-span-2 px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors">Adicionar</button>
+          </div>
+          <div id="task-subtasks-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+            <span class="font-semibold text-slate-600">Soma das subtarefas:</span>
+            <span id="task-subtasks-total" class="font-bold text-emerald-700">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-task')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Tarefa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PROJETO ================= -->
+  <div id="modal-project" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="modal-project-title" class="text-lg font-bold text-slate-800">Novo Projeto SST</h3>
+        <button onclick="closeModal('modal-project')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-project" onsubmit="saveProject(event)" class="p-5 space-y-4">
+        <input type="hidden" id="project-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Código *</label>
+            <input id="project-codigo" type="text" required placeholder="PRJ-001" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nome do Projeto *</label>
+            <input id="project-nome" type="text" required placeholder="Ex: Renovação PGR/PCMSO 2027" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cliente (Empresa) *</label>
@@ -1402,56 +1450,17 @@
       const snap = await getDocs(colRef('sst_clients'));
       if (!snap.empty) return;
 
-      const c1 = 'c_metalurgica_silva';
-      const c2 = 'c_supermercado_bom_preco';
-      await setDoc(docRef('sst_clients', c1), {
-        razaoSocial: 'Metalúrgica Silva LTDA',
-        cnpj: '12.345.678/0001-90',
-        grauRisco: 3,
-        endereco: 'Av. Industrial, 1200 - Distrito Industrial',
-        responsavel: 'Roberto Silva',
-        telefone: '(79) 99912-3456',
-        email: 'rh@metalurgicasilva.com.br'
-      });
-      await setDoc(docRef('sst_clients', c2), {
-        razaoSocial: 'Supermercado Bom Preço',
-        cnpj: '98.765.432/0001-10',
-        grauRisco: 2,
-        endereco: 'Rua Central, 450 - Centro',
-        responsavel: 'Mariana Souza',
-        telefone: '(79) 99876-5432',
-        email: 'gerencia@bompreco.com.br'
-      });
-
-      const e1 = 'e_joao_pereira';
-      const e2 = 'e_ana_costa';
-      await setDoc(docRef('sst_team', e1), { nome: 'João Pereira', email: 'joao@consultoriasst.com.br', cargo: 'Técnico de Segurança', registro: 'MTE 0001234' });
-      await setDoc(docRef('sst_team', e2), { nome: 'Ana Costa', email: 'ana@consultoriasst.com.br', cargo: 'Engenheiro de Segurança', registro: 'CREA 0005678' });
-
-      const p1 = 'p_prj001';
-      await setDoc(docRef('sst_projects', p1), {
-        codigo: 'PRJ-001',
-        nome: 'Renovação PGR/PCMSO 2027',
-        clienteId: c1,
-        responsavelId: e2,
-        dataInicio: addDaysISO(-10),
-        prazo: addDaysISO(20),
-        status: 'Em Andamento',
-        descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.'
-      });
-
-      await addDoc(colRef('sst_tasks'), {
-        titulo: 'Renovação Anual do PGR e Inventário de Riscos',
-        clienteId: c1,
-        projetoId: p1,
-        tipo: 'PGR',
-        responsavelId: e2,
-        dataInicio: addDaysISO(-5),
-        prazo: addDaysISO(3),
-        status: 'Em Andamento',
-        prioridade: 'Urgente',
-        observacoes: 'Revisar medições de ruído no setor de solda e caldeiraria.'
-      });
+      // Garante que os dados reais do backup sejam enviados para o Firebase caso esteja vazio
+      if (!state.clients || state.clients.length === 0) {
+        loadLocalFallbackSeed();
+      }
+      await syncCollectionToFirestore('sst_clients', state.clients);
+      await syncCollectionToFirestore('sst_team', state.team);
+      await syncCollectionToFirestore('sst_projects', state.projects);
+      await syncCollectionToFirestore('sst_tasks', state.tasks);
+      await syncCollectionToFirestore('sst_inspections', state.inspections);
+      await syncCollectionToFirestore('sst_bills', state.bills);
+      await syncPersonalToFirestore();
     }
 
     function attachListeners() {
