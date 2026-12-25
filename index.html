@@ -778,29 +778,21 @@
         <div id="task-anexos-container" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
           <p class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
             <i data-lucide="paperclip" class="w-3.5 h-3.5 text-sst-dark"></i>
-            Arquivos Anexados (<span id="task-anexos-count">0</span>)
+            Arquivos e Links Anexados (<span id="task-anexos-count">0</span>)
           </p>
           <div id="task-anexos-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
         </div>
 
-        <!-- Checklist / Subtarefas -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <i data-lucide="list-checks" class="w-4 h-4 text-sst-dark"></i>
-              Checklist / Subtarefas
-            </label>
-            <span id="task-subtasks-count" class="text-[11px] font-semibold text-slate-500">0/0</span>
-          </div>
-          <div class="flex gap-2">
-            <input id="task-subtask-input" type="text" placeholder="Ex: Certificação, auditor, hospedagem..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
-            <input id="task-subtask-valor" type="number" step="0.01" min="0" placeholder="R$ 0,00" onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskSubtask();}" class="w-28 px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
-            <button type="button" onclick="addTaskSubtask()" class="px-3 py-2 bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold rounded-lg">Adicionar</button>
-          </div>
-          <div id="task-subtasks-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 text-[11px]">
-            <span class="font-semibold text-slate-600">Soma das subtarefas:</span>
-            <span id="task-subtasks-total" class="font-bold text-emerald-700">R$ 0,00</span>
+        <!-- Adicionar Link de Anexo (sem limite de tamanho) -->
+        <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-3 space-y-2">
+          <label class="text-[11px] font-bold text-sst-dark flex items-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i>
+            Adicionar Link Externo (Google Drive, OneDrive, Dropbox — sem limite de tamanho)
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="task-link-nome" type="text" placeholder="Nome (ex: Contrato ISO)" class="sm:col-span-4 px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <input id="task-link-url" type="url" placeholder="https://drive.google.com/..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTaskLinkAnexo();}" class="sm:col-span-6 px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sst-dark/20" />
+            <button type="button" onclick="addTaskLinkAnexo()" class="sm:col-span-2 px-3 py-2 bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold rounded-lg transition-colors">Anexar</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2260,33 +2252,53 @@
       renderTaskAnexos();
     };
 
-    window.renderTaskSubtasks = () => {
-      const list = document.getElementById('task-subtasks-list');
-      const countEl = document.getElementById('task-subtasks-count');
-      const totalEl = document.getElementById('task-subtasks-total');
-      const taskValorInput = document.getElementById('task-valor');
-      if (!list) return;
-      const done = state.tempSubtasks.filter(s => s.done).length;
-      if (countEl) countEl.textContent = `${done}/${state.tempSubtasks.length}`;
+    window.addTaskLinkAnexo = () => {
+      const nomeInput = document.getElementById('task-link-nome');
+      const urlInput = document.getElementById('task-link-url');
+      const url = (urlInput?.value || '').trim();
+      if (!url) return showToast('Cole um link válido (ex: Google Drive).');
+      const name = (nomeInput?.value || '').trim() || url.replace(/^https?:\/\//, '').slice(0, 40);
+      state.tempAnexos.push({
+        id: 'lk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        isLink: true,
+        url
+      });
+      if (nomeInput) nomeInput.value = '';
+      if (urlInput) urlInput.value = '';
+      renderTaskAnexos();
+      showToast('Link anexado à tarefa!');
+    };
 
-      const somaSubtarefas = state.tempSubtasks.reduce((acc, s) => acc + (parseFloat(s.valor) || 0), 0);
-      if (totalEl) totalEl.textContent = formatMoneyBR(somaSubtarefas);
-      if (taskValorInput && somaSubtarefas > 0) {
-        taskValorInput.value = somaSubtarefas.toFixed(2);
-      }
-
-      if (state.tempSubtasks.length === 0) {
-        list.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Nenhuma etapa adicionada.</p>`;
+    window.renderTaskAnexos = () => {
+      const container = document.getElementById('task-anexos-container');
+      const list = document.getElementById('task-anexos-list');
+      const countEl = document.getElementById('task-anexos-count');
+      if (!container || !list) return;
+      if (countEl) countEl.textContent = state.tempAnexos.length;
+      if (state.tempAnexos.length === 0) {
+        container.classList.add('hidden');
+        list.innerHTML = '';
         return;
       }
-      list.innerHTML = state.tempSubtasks.map((s, idx) => `
+      container.classList.remove('hidden');
+      list.innerHTML = state.tempAnexos.map((a, idx) => a.isLink ? `
+        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-blue-200">
+          <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-xs text-sst-dark hover:underline truncate flex-1 min-w-0" title="Abrir link: ${a.url}">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i>
+            <span class="truncate font-medium">${a.name}</span>
+          </a>
+          <button type="button" onclick="removeTaskAnexo(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded" title="Remover link">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      ` : `
         <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
-          <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleTaskSubtask(${idx})" class="w-3.5 h-3.5 rounded text-sst-dark" />
-            <span class="text-xs truncate ${s.done ? 'line-through text-slate-400' : 'text-slate-700'}">${s.titulo}</span>
-          </label>
-          <input type="number" step="0.01" min="0" value="${s.valor !== undefined && s.valor !== '' ? s.valor : ''}" placeholder="R$ 0,00" onchange="updateTaskSubtaskValor(${idx}, this.value)" class="w-24 px-2 py-1 text-[11px] border border-slate-200 rounded bg-slate-50 focus:bg-white focus:outline-none text-right" title="Valor desta subtarefa" />
-          <button type="button" onclick="removeTaskSubtask(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded">
+          <a href="${a.dataUrl}" download="${a.name}" class="flex items-center gap-2 text-xs text-sst-dark hover:underline truncate flex-1 min-w-0" title="Clique para baixar ${a.name}">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">${a.name}</span>
+          </a>
+          <button type="button" onclick="removeTaskAnexo(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded" title="Remover anexo">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -2316,6 +2328,42 @@
     window.removeTaskSubtask = (idx) => {
       state.tempSubtasks.splice(idx, 1);
       renderTaskSubtasks();
+    };
+
+    window.toggleTaskSubtask = (idx) => {
+      if (state.tempSubtasks[idx]) {
+        state.tempSubtasks[idx].done = !state.tempSubtasks[idx].done;
+        renderTaskSubtasks();
+      }
+    };
+
+    window.renderTaskSubtasks = () => {
+      const list = document.getElementById('task-subtasks-list');
+      const totalEl = document.getElementById('task-subtasks-total');
+      const valorInput = document.getElementById('task-valor');
+      const total = state.tempSubtasks.reduce((acc, s) => acc + (parseFloat(s.valor) || 0), 0);
+      if (totalEl) totalEl.textContent = formatMoneyBR(total);
+      if (valorInput && state.tempSubtasks.some(s => (parseFloat(s.valor) || 0) > 0)) {
+        valorInput.value = total.toFixed(2);
+      }
+      if (!list) return;
+      if (state.tempSubtasks.length === 0) {
+        list.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-2">Nenhuma subtarefa adicionada.</p>`;
+        return;
+      }
+      list.innerHTML = state.tempSubtasks.map((s, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleTaskSubtask(${idx})" class="w-3.5 h-3.5 rounded text-sst-dark" />
+            <span class="truncate ${s.done ? 'line-through text-slate-400' : ''}">${s.titulo}</span>
+          </label>
+          <input type="number" step="0.01" min="0" value="${s.valor || ''}" placeholder="R$" onchange="updateTaskSubtaskValor(${idx}, this.value)" class="w-20 px-1.5 py-1 text-[11px] border border-slate-200 rounded text-right" />
+          <button type="button" onclick="removeTaskSubtask(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded" title="Remover subtarefa">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
     };
 
     window.saveTask = async (e) => {
@@ -3441,10 +3489,13 @@
       const syncText = document.getElementById('sync-text');
       const syncSub = document.getElementById('sync-sub');
 
+      // Carrega o backup enviado automaticamente na primeira abertura desta versão
+      const BACKUP_SEED_KEY = 'sst_backup_2026_12_25_applied';
       const hasLocal = loadLocal();
-      if (!hasLocal || (state.clients.length === 0 && state.tasks.length === 0 && state.projects.length === 0)) {
+      if (!localStorage.getItem(BACKUP_SEED_KEY) || !hasLocal || (state.clients.length === 0 && state.tasks.length === 0 && state.projects.length === 0)) {
         loadLocalFallbackSeed();
         saveLocal();
+        localStorage.setItem(BACKUP_SEED_KEY, '1');
       }
       renderAll();
 
