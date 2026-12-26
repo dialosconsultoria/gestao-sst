@@ -349,6 +349,7 @@
                 <option value="eSocial">eSocial</option>
                 <option value="CIPA">CIPA</option>
                 <option value="Brigada">Brigada</option>
+                <option value="Outros">Outros</option>
               </select>
               <select id="filter-responsavel" onchange="renderTasks()" class="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sst-dark/20">
                 <option value="">Todos os Responsáveis</option>
@@ -711,6 +712,7 @@
               <option value="eSocial">eSocial</option>
               <option value="CIPA">CIPA</option>
               <option value="Brigada">Brigada</option>
+              <option value="Outros">Outros</option>
             </select>
           </div>
           <div>
@@ -808,15 +810,15 @@
             <button type="button" onclick="addTaskSubtask()" class="sm:col-span-2 px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors">Adicionar</button>
           </div>
           <div id="task-subtasks-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
-            <span class="font-semibold text-slate-600">Soma das subtarefas:</span>
-            <span id="task-subtasks-total" class="font-bold text-emerald-700">R$ 0,00</span>
+        <div class="flex items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" id="btn-print-task-modal" onclick="printTaskReport(document.getElementById('task-id').value)" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sst-dark bg-sst-soft hover:bg-blue-100 rounded-xl transition-colors">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            Relatório / PDF
+          </button>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeModal('modal-task')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+            <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Tarefa</button>
           </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeModal('modal-task')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-sst-dark hover:bg-sst-darker text-white rounded-xl shadow-sm">Salvar Tarefa</button>
         </div>
       </form>
     </div>
@@ -1385,63 +1387,109 @@
 
     function loadLocalFallbackSeed() {
       state.clients = [
-        { id: '3Ge5bSkCkEkuibwIIy52', telefone: '22997617203', responsavel: 'Samuel Pereira Júnior', email: 'samuel@sampeengenharia.com', razaoSocial: 'SAMPE ENGENHARIA LTDA', cnpj: '33.189.476/0001-71', endereco: 'AVENIDA AGENOR CALDAS, nº 193, SALA 204, IMBETIBA, MACAE - RJ', grauRisco: 1 },
-        { id: 'Fo8aC0aZFQffuwin2Lx9', responsavel: 'Paula Scofando', endereco: 'AVENIDA BENTO PESSANHA, nº 800, QUIOSQ23, BAIRRO DA GLORIA, MACAE - RJ', email: 'paula.scofano07@gmail.com', telefone: '2299963496', razaoSocial: 'DOCE DO CEU CONFEITARIA LTDA', grauRisco: 2, cnpj: '65.670.490/0001-89' },
-        { id: 'c_metalurgica_silva', telefone: '22999933379', grauRisco: 3, email: 'rkequipamentos@outlook.com.br', razaoSocial: 'R L LAGUARDIA SERVICOS DE MANUTENCAO DE MAQUINAS E EQUIPAMENTOS LTDA', cnpj: '63.245.508/0001-70', endereco: 'RUA 47, nº 101, CASA 03, RES PRAIA ANCORA, RIO DAS OSTRAS - RJ', responsavel: 'Rodrigo de Lima Laguardia' },
-        { id: 'c_supermercado_bom_preco', email: 'leonardo@daumen.com.br', cnpj: '46.289.848/0001-83', telefone: '22992081822', razaoSocial: 'DAUMEN TREINAMENTOS INDUSTRIAIS E CURSOS NORMATIVOS LTDA', endereco: 'RUA DOUTORA MARLENE BRASILEIRO MARTINS, nº 315, VALE ENCANTADO, MACAE - RJ', grauRisco: 2, responsavel: 'Leonardo Freitas' },
-        { id: 'mFbLLbCg4F7xDgTqugrl', telefone: '22997358968', email: 'streetsoundtuning@hotmail.com', cnpj: '55.952.613/0001-10', razaoSocial: 'A LOPES CARDOZO LANCHONETE BURGERS', responsavel: 'Amanda', grauRisco: 1, endereco: 'COSTA DO SOL, MACAE - RJ' }
+        { id: '3Ge5bSkCkEkuibwIIy52', razaoSocial: 'SAMPE ENGENHARIA LTDA', email: 'samuel@sampeengenharia.com', telefone: '22997617203', responsavel: 'Samuel Pereira Júnior', grauRisco: 1, endereco: 'AVENIDA AGENOR CALDAS, nº 193, SALA 204, IMBETIBA, MACAE - RJ', cnpj: '33.189.476/0001-71' },
+        { id: 'Fo8aC0aZFQffuwin2Lx9', endereco: 'AVENIDA BENTO PESSANHA, nº 800, QUIOSQ23, BAIRRO DA GLORIA, MACAE - RJ', razaoSocial: 'DOCE DO CEU CONFEITARIA LTDA', grauRisco: 2, cnpj: '65.670.490/0001-89', email: 'paula.scofano07@gmail.com', telefone: '2299963496', responsavel: 'Paula Scofando' },
+        { id: 'c_metalurgica_silva', razaoSocial: 'R L LAGUARDIA SERVICOS DE MANUTENCAO DE MAQUINAS E EQUIPAMENTOS LTDA', email: 'rkequipamentos@outlook.com.br', telefone: '22999933379', responsavel: 'Rodrigo de Lima Laguardia', grauRisco: 3, endereco: 'RUA 47, nº 101, CASA 03, RES PRAIA ANCORA, RIO DAS OSTRAS - RJ', cnpj: '63.245.508/0001-70' },
+        { id: 'c_supermercado_bom_preco', telefone: '22992081822', responsavel: 'Leonardo Freitas', grauRisco: 2, endereco: 'RUA DOUTORA MARLENE BRASILEIRO MARTINS, nº 315, VALE ENCANTADO, MACAE - RJ', email: 'leonardo@daumen.com.br', cnpj: '46.289.848/0001-83', razaoSocial: 'DAUMEN TREINAMENTOS INDUSTRIAIS E CURSOS NORMATIVOS LTDA' },
+        { id: 'mFbLLbCg4F7xDgTqugrl', grauRisco: 1, telefone: '22997358968', responsavel: 'Amanda', cnpj: '55.952.613/0001-10', endereco: 'COSTA DO SOL, MACAE - RJ', razaoSocial: 'A LOPES CARDOZO LANCHONETE BURGERS', email: 'streetsoundtuning@hotmail.com' }
       ];
       state.team = [
-        { id: 'e_joao_pereira', registro: 'MTE 0045021', cargo: 'Técnico de Segurança', email: 'carlos@dialos.com.br', nome: 'CARLOS EDUARDO TELES DOS SANTOS' }
+        { id: 'e_joao_pereira', nome: 'CARLOS EDUARDO TELES DOS SANTOS', registro: 'MTE 0045021', cargo: 'Técnico de Segurança', email: 'carlos@dialos.com.br' }
       ];
       state.projects = [
-        { id: 'jO5HaVEkZitxpK7FaVax', codigo: 'PRJ-002', nome: 'ISO 9001', clienteId: '3Ge5bSkCkEkuibwIIy52', responsavelId: 'e_joao_pereira', dataInicio: '2026-12-25', prazo: '2027-01-24', status: 'Em Andamento', descricao: '' },
-        { id: 'p_prj001', status: 'Em Andamento', prazo: '2027-01-12', dataInicio: '2026-12-13', descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.', responsavelId: 'e_joao_pereira', nome: 'Renovação PGR/PCMSO 2027', clienteId: 'c_metalurgica_silva', codigo: 'PRJ-001' }
+        { id: 'jO5HaVEkZitxpK7FaVax', codigo: 'PRJ-002', prazo: '2027-01-24', responsavelId: 'e_joao_pereira', clienteId: '3Ge5bSkCkEkuibwIIy52', descricao: '', dataInicio: '2026-12-25', nome: 'ISO 9001', status: 'Em Andamento' },
+        { id: 'jlzRSIwzNFU6nIABDUlH', clienteId: 'c_supermercado_bom_preco', descricao: '', responsavelId: 'e_joao_pereira', codigo: 'PRJ-003', status: 'Em Andamento', prazo: '2027-01-24', dataInicio: '2026-12-25', nome: 'Refeitório Daumen' },
+        { id: 'p_prj001', responsavelId: 'e_joao_pereira', prazo: '2027-01-12', codigo: 'PRJ-001', descricao: 'Revisão anual completa do inventário de riscos e exames ocupacionais.', clienteId: 'c_metalurgica_silva', nome: 'Renovação PGR/PCMSO 2027', dataInicio: '2026-12-13', status: 'Em Andamento' }
       ];
       state.tasks = [
         {
-          id: 'Vfk1fnWNvH61Ueq6z72u',
+          id: 'LCYOGGotAmSvQKXaBgr5',
           status: 'A Fazer',
-          prazo: '2027-01-08',
-          titulo: 'Elaboração e envio do PGR/PCMSO',
-          responsavelId: 'e_joao_pereira',
           observacoes: '',
-          subtarefas: [
-            { id: 'st_1798214288493', done: false, titulo: 'Elaboração do PGR', valor: 0 },
-            { id: 'st_1798214293981', done: false, titulo: 'Elaboração do PCMSO', valor: 0 }
-          ],
-          clienteId: 'c_metalurgica_silva',
+          dataInicio: '2026-12-26',
+          clienteId: 'c_supermercado_bom_preco',
+          responsavelId: 'e_joao_pereira',
           prioridade: 'Média',
+          valor: 5000,
+          anexos: [],
+          titulo: 'Elétrica do Refeitório',
+          projetoId: 'jlzRSIwzNFU6nIABDUlH',
+          prazo: '2027-01-02',
+          subtarefas: [
+            { id: 'st_1798312383057', titulo: 'Fiação 1 ar condicionado', done: false, valor: 2000 },
+            { id: 'st_1798312389049', titulo: 'Fiação 1 ar condicionado', done: false, valor: 2000 },
+            { id: 'st_1798312472025', titulo: 'Mão de obra', done: false, valor: 1000 }
+          ],
+          tipo: 'Treinamento'
+        },
+        {
+          id: 'Vfk1fnWNvH61Ueq6z72u',
+          subtarefas: [
+            { titulo: 'Elaboração do PGR', valor: 400, done: true, id: 'st_1798214288493' },
+            { valor: 400, id: 'st_1798214293981', done: false, titulo: 'Elaboração do PCMSO' }
+          ],
+          observacoes: 'Pagar R$ 350,00 a EJL pelo PGR',
           tipo: 'PGR',
-          dataInicio: '2026-12-25',
+          prioridade: 'Média',
           projetoId: 'p_prj001',
-          valor: 0
+          titulo: 'Elaboração e envio do PGR/PCMSO',
+          anexos: [
+            { id: 'lk_1798221937267_05rb', isLink: true, url: 'https://drive.google.com/file/d/1P9txfO1ScPNC25i_w5hvVKYwGktRMafx/view?usp=drive_link', name: 'PGR - RL EQUIPAMENTOS' }
+          ],
+          responsavelId: 'e_joao_pereira',
+          clienteId: 'c_metalurgica_silva',
+          dataInicio: '2026-12-25',
+          prazo: '2027-01-08',
+          status: 'Em Andamento',
+          valor: 800
         },
         {
           id: 'cvxIe0K03u5bBcsOxs4e',
           status: 'A Fazer',
-          prazo: '2026-12-31',
-          titulo: 'Levantamento dos documentos necessários',
-          projetoId: 'jO5HaVEkZitxpK7FaVax',
-          clienteId: '3Ge5bSkCkEkuibwIIy52',
-          prioridade: 'Média',
           dataInicio: '2026-12-23',
-          tipo: 'Visita Técnica',
-          subtarefas: [
-            { id: 'st_1798214477381', titulo: 'Cotação com outras empresas', done: false, valor: 0 }
-          ],
+          projetoId: 'jO5HaVEkZitxpK7FaVax',
           observacoes: '',
           responsavelId: 'e_joao_pereira',
-          valor: 0
+          clienteId: '3Ge5bSkCkEkuibwIIy52',
+          anexos: [],
+          valor: 13000,
+          subtarefas: [
+            { done: false, titulo: 'Cotação com outras empresas', valor: 13000, id: 'st_1798214477381' }
+          ],
+          titulo: 'Levantamento dos documentos necessários',
+          tipo: 'Visita Técnica',
+          prazo: '2026-12-31',
+          prioridade: 'Média'
+        },
+        {
+          id: 'eERTXkHr8sVqVaULlxXi',
+          responsavelId: 'e_joao_pereira',
+          prioridade: 'Média',
+          tipo: 'Treinamento',
+          subtarefas: [
+            { done: false, titulo: 'Aluguel de 1 contêiner', valor: 1500, id: 'st_1798228289537' },
+            { valor: 1500, done: false, titulo: 'Aluguel de 1 contêiner', id: 'st_1798228300713' },
+            { valor: 400, titulo: 'Ar condicionado', id: 'st_1798228508961', done: false },
+            { valor: 400, titulo: 'Ar condicionado', done: false, id: 'st_1798312279129' }
+          ],
+          projetoId: 'jlzRSIwzNFU6nIABDUlH',
+          status: 'A Fazer',
+          valor: 3800,
+          clienteId: 'c_supermercado_bom_preco',
+          observacoes: '',
+          dataInicio: '2026-12-25',
+          anexos: [],
+          prazo: '2027-01-14',
+          titulo: 'Aluguel do Refeitório'
         }
       ];
       state.inspections = [];
       state.bills = [];
       state.personalTasks = [
-        { id: 'pt1', titulo: 'Revisar planejamento da semana', categoria: 'Profissional', prazo: '2026-12-25', done: false }
+        { prazo: '2026-12-25', titulo: 'Revisar planejamento da semana', id: 'pt1', categoria: 'Profissional', done: false }
       ];
       state.personalNotes = [
-        { id: 'pn1', titulo: 'Ideias para a consultoria', categoria: 'Ideias', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', updatedAt: '23/12/2026' }
+        { categoria: 'Ideias', titulo: 'Ideias para a consultoria', texto: 'Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.', id: 'pn1', updatedAt: '23/12/2026' }
       ];
     }
 
@@ -1706,8 +1754,8 @@
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-inspecoes').textContent = state.inspections.length;
 
-      const tipos = ['PGR', 'PCMSO', 'LTCAT', 'Treinamento', 'eSocial', 'Visita Técnica'];
-      const colors = ['bg-sst-dark', 'bg-sky-600', 'bg-indigo-600', 'bg-emerald-600', 'bg-amber-500', 'bg-slate-600'];
+      const tipos = ['PGR', 'PCMSO', 'LTCAT', 'Treinamento', 'eSocial', 'Visita Técnica', 'Outros'];
+      const colors = ['bg-sst-dark', 'bg-sky-600', 'bg-indigo-600', 'bg-emerald-600', 'bg-amber-500', 'bg-slate-600', 'bg-purple-600'];
       document.getElementById('chart-tipos').innerHTML = tipos.map((tipo, i) => {
         const count = state.tasks.filter(t => t.tipo === tipo).length;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
@@ -2108,6 +2156,9 @@
                       ${cols.map(c => `<option value="${c}" ${c === t.status ? 'selected' : ''}>${c}</option>`).join('')}
                     </select>
                     <div class="flex items-center gap-1">
+                      <button onclick="printTaskReport('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-sst-soft hover:text-sst-dark" title="Baixar Relatório / PDF">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                      </button>
                       <button onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-sst-dark" title="Editar">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                       </button>
@@ -2138,6 +2189,9 @@
             <td class="px-4 py-3 whitespace-nowrap">${priorityBadge(t.prioridade)}</td>
             <td class="px-4 py-3 whitespace-nowrap">${statusBadge(t.status)}</td>
             <td class="px-4 py-3 text-right whitespace-nowrap">
+              <button onclick="printTaskReport('${t.id}')" class="p-1.5 text-slate-500 hover:text-sst-dark hover:bg-sst-soft rounded-lg" title="Baixar Relatório / PDF">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+              </button>
               <button onclick="openTaskModal('${t.id}')" class="p-1.5 text-slate-500 hover:text-sst-dark hover:bg-slate-100 rounded-lg" title="Editar">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
@@ -2173,6 +2227,8 @@
     window.openTaskModal = (id = '', presetProjectId = '', presetClientId = '') => {
       document.getElementById('form-task').reset();
       document.getElementById('task-id').value = id;
+      const btnPrint = document.getElementById('btn-print-task-modal');
+      if (btnPrint) btnPrint.classList.toggle('hidden', !id);
       state.tempSubtasks = [];
       state.tempAnexos = [];
       if (id) {
@@ -2334,6 +2390,12 @@
       }
     };
 
+    window.updateTaskSubtaskTitulo = (idx, val) => {
+      if (state.tempSubtasks[idx]) {
+        state.tempSubtasks[idx].titulo = val.trim() || state.tempSubtasks[idx].titulo;
+      }
+    };
+
     window.removeTaskSubtask = (idx) => {
       state.tempSubtasks.splice(idx, 1);
       renderTaskSubtasks();
@@ -2362,12 +2424,12 @@
       }
       list.innerHTML = state.tempSubtasks.map((s, idx) => `
         <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
-          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer flex-1 min-w-0">
-            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleTaskSubtask(${idx})" class="w-3.5 h-3.5 rounded text-sst-dark" />
-            <span class="truncate ${s.done ? 'line-through text-slate-400' : ''}">${s.titulo}</span>
-          </label>
-          <input type="number" step="0.01" min="0" value="${s.valor || ''}" placeholder="R$" onchange="updateTaskSubtaskValor(${idx}, this.value)" class="w-20 px-1.5 py-1 text-[11px] border border-slate-200 rounded text-right" />
-          <button type="button" onclick="removeTaskSubtask(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded" title="Remover subtarefa">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleTaskSubtask(${idx})" class="w-3.5 h-3.5 rounded text-sst-dark shrink-0 cursor-pointer" />
+            <input type="text" value="${String(s.titulo || '').replace(/"/g, '&quot;')}" onchange="updateTaskSubtaskTitulo(${idx}, this.value)" class="w-full text-xs bg-transparent border-b border-transparent focus:border-sst-dark focus:outline-none py-0.5 ${s.done ? 'line-through text-slate-400' : 'text-slate-700'}" title="Clique para editar o nome da subtarefa" />
+          </div>
+          <input type="number" step="0.01" min="0" value="${s.valor || ''}" placeholder="R$" onchange="updateTaskSubtaskValor(${idx}, this.value)" class="w-20 px-1.5 py-1 text-[11px] border border-slate-200 rounded text-right shrink-0" title="Valor da subtarefa (R$)" />
+          <button type="button" onclick="removeTaskSubtask(${idx})" class="p-1 text-slate-400 hover:text-rose-600 rounded shrink-0" title="Remover subtarefa">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -2375,613 +2437,85 @@
       lucide.createIcons();
     };
 
-    window.saveTask = async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('task-id').value;
-      const valorRaw = document.getElementById('task-valor').value;
-      const data = {
-        titulo: document.getElementById('task-titulo').value.trim(),
-        clienteId: document.getElementById('task-cliente').value,
-        projetoId: document.getElementById('task-projeto').value,
-        tipo: document.getElementById('task-tipo').value,
-        responsavelId: document.getElementById('task-responsavel').value,
-        prioridade: document.getElementById('task-prioridade').value,
-        status: document.getElementById('task-status').value,
-        dataInicio: document.getElementById('task-inicio').value,
-        prazo: document.getElementById('task-prazo').value,
-        observacoes: document.getElementById('task-obs').value.trim(),
-        valor: valorRaw !== '' ? parseFloat(valorRaw) : 0,
-        anexos: state.tempAnexos,
-        subtarefas: state.tempSubtasks
-      };
-      if (state.user) {
-        if (id) await updateDoc(docRef('sst_tasks', id), data);
-        else await addDoc(colRef('sst_tasks'), data);
-      } else {
-        if (id) {
-          const idx = state.tasks.findIndex(x => x.id === id);
-          if (idx > -1) state.tasks[idx] = { id, ...data };
-        } else {
-          state.tasks.push({ id: 't_' + Date.now(), ...data });
-        }
-        saveLocal();
-        renderAll();
-      }
-      closeModal('modal-task');
-      showToast(id ? 'Tarefa atualizada!' : 'Tarefa criada com sucesso!');
-    };
+    window.printTaskReport = (id) => {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      const cliente = getClientName(t.clienteId);
+      const proj = t.projetoId ? getProject(t.projetoId) : null;
+      const resp = getTeamName(t.responsavelId);
+      const subtarefas = Array.isArray(t.subtarefas) ? t.subtarefas : [];
+      const anexos = Array.isArray(t.anexos) ? t.anexos : [];
+      const totalSub = subtarefas.reduce((acc, s) => acc + (parseFloat(s.valor) || 0), 0);
+      const valorFinal = Number(t.valor) > 0 ? Number(t.valor) : totalSub;
 
-    window.deleteTask = (id) => {
-      openConfirm('Excluir tarefa?', 'Tem certeza que deseja remover esta tarefa permanentemente?', async () => {
-        if (state.user) {
-          await deleteDoc(docRef('sst_tasks', id));
-        } else {
-          state.tasks = state.tasks.filter(t => t.id !== id);
-          saveLocal();
-          renderAll();
-        }
-        showToast('Tarefa excluída.');
-      });
-    };
+      const subRows = subtarefas.length > 0
+        ? subtarefas.map(s => `
+            <tr>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${s.done ? '✅ Concluída' : '⏳ Pendente'}</td>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${s.titulo}</td>
+              <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;">${formatMoneyBR(s.valor || 0)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="3" style="padding:10px;text-align:center;color:#94a3b8;">Nenhuma subtarefa cadastrada.</td></tr>`;
 
-    // ================= CALENDÁRIO MENSAL =================
-    window.changeCalendarMonth = (delta) => {
-      const d = state.calendarDate || new Date();
-      state.calendarDate = new Date(d.getFullYear(), d.getMonth() + delta, 1);
-      renderCalendar();
-    };
+      const anexoItems = anexos.length > 0
+        ? anexos.map(a => `<li>${a.isLink ? `<a href="${a.url}" target="_blank">${a.name}</a> (Link externo)` : a.name}</li>`).join('')
+        : `<li style="color:#94a3b8;list-style:none;">Nenhum anexo vinculado.</li>`;
 
-    window.goCalendarToday = () => {
-      state.calendarDate = new Date();
-      renderCalendar();
-    };
-
-    window.renderCalendar = () => {
-      const grid = document.getElementById('calendar-grid');
-      const label = document.getElementById('calendar-month-label');
-      if (!grid || !label) return;
-
-      const cur = state.calendarDate || new Date();
-      const year = cur.getFullYear();
-      const month = cur.getMonth();
-      label.textContent = cur.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const todayISO = addDaysISO(0);
-
-      let cells = '';
-      for (let i = 0; i < firstDay; i++) {
-        cells += `<div class="min-h-[90px] sm:min-h-[110px] bg-slate-50/50 p-1.5"></div>`;
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const isToday = iso === todayISO;
-        const dayTasks = state.tasks.filter(t => t.prazo === iso);
-        const dayProjs = state.projects.filter(p => p.prazo === iso);
-        const dayPersonal = state.personalTasks.filter(pt => pt.prazo === iso && !pt.done);
-        const dayBills = state.bills.filter(b => b.vencimento === iso && !b.pago);
-
-        const badges = [
-          ...dayTasks.map(t => `<button type="button" onclick="openTaskModal('${t.id}')" title="${t.titulo}" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sst-dark text-white truncate block hover:opacity-90">${t.titulo}</button>`),
-          ...dayProjs.map(p => `<button type="button" onclick="openProjectDetail('${p.id}')" title="${p.nome}" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500 text-white truncate block hover:opacity-90">${p.codigo}</button>`),
-          ...dayPersonal.map(pt => `<div title="${pt.titulo}" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500 text-white truncate">${pt.titulo}</div>`),
-          ...dayBills.map(b => `<button type="button" onclick="openBillModal('${b.id}')" title="${b.descricao} (${b.ambito})" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500 text-white truncate block hover:opacity-90">${b.descricao}</button>`)
-        ].join('');
-
-        cells += `
-          <div class="min-h-[90px] sm:min-h-[110px] p-1.5 space-y-1 ${isToday ? 'bg-blue-50/60' : 'bg-white'}">
-            <div class="flex justify-end">
-              <span class="text-[11px] font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-sst-dark text-white' : 'text-slate-600'}">${day}</span>
-            </div>
-            <div class="space-y-1 overflow-y-auto max-h-20">${badges}</div>
-          </div>
-        `;
-      }
-      grid.innerHTML = cells;
-    };
-
-    // ================= CLIENTES =================
-    window.renderClients = () => {
-      const grid = document.getElementById('clients-grid');
-      const search = (document.getElementById('filter-client-search')?.value || '').toLowerCase().trim();
-      const risco = document.getElementById('filter-client-risco')?.value || '';
-
-      const filtered = state.clients.filter(c => {
-        if (risco && String(c.grauRisco) !== risco) return false;
-        if (search) {
-          const hay = `${c.razaoSocial || ''} ${c.cnpj || ''} ${c.responsavel || ''}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400">Nenhum cliente encontrado.</div>`;
-        return;
-      }
-      const riskStyle = {
-        1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        2: 'bg-blue-50 text-blue-700 border-blue-200',
-        3: 'bg-amber-50 text-amber-700 border-amber-200',
-        4: 'bg-rose-50 text-rose-700 border-rose-200'
-      };
-      grid.innerHTML = filtered.map(c => `
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div class="w-10 h-10 rounded-xl bg-sst-soft text-sst-dark flex items-center justify-center shrink-0">
-                <i data-lucide="building-2" class="w-5 h-5"></i>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${riskStyle[c.grauRisco] || riskStyle[2]}">Grau de Risco ${c.grauRisco}</span>
-            </div>
-            <h4 class="font-bold text-slate-800 text-base">${c.razaoSocial}</h4>
-            <p class="text-xs text-slate-500 font-mono mt-0.5">${c.cnpj}</p>
-            <div class="mt-3 space-y-1.5 text-xs text-slate-600">
-              <p class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${c.endereco || '-'}</span></p>
-              <p class="flex items-center gap-2"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${c.responsavel || '-'}</span></p>
-              <p class="flex items-center gap-2"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${c.telefone || '-'}</span></p>
-              <p class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${c.email || '-'}</span></p>
-            </div>
-          </div>
-          <div class="flex items-center justify-end gap-1.5 mt-4 pt-3 border-t border-slate-100">
-            <button onclick="openClientModal('${c.id}')" class="px-3 py-1.5 text-xs font-semibold text-sst-dark bg-sst-soft hover:bg-blue-100 rounded-lg transition-colors">Editar</button>
-            <button onclick="deleteClient('${c.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Excluir cliente">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
-      lucide.createIcons();
-    };
-
-    window.deleteClient = (id) => {
-      openConfirm('Excluir cliente?', 'Projetos e tarefas vinculados continuarão salvos, mas ficarão sem o nome da empresa.', async () => {
-        if (state.user) {
-          await deleteDoc(docRef('sst_clients', id));
-        } else {
-          state.clients = state.clients.filter(c => c.id !== id);
-          saveLocal();
-          renderAll();
-        }
-        showToast('Cliente removido.');
-      });
-    };
-
-    window.openClientModal = (id = '') => {
-      document.getElementById('form-client').reset();
-      document.getElementById('client-id').value = id;
-      const statusEl = document.getElementById('cnpj-status');
-      if (statusEl) {
-        statusEl.classList.add('hidden');
-        statusEl.textContent = '';
-      }
-      if (id) {
-        const c = state.clients.find(x => x.id === id);
-        if (!c) return;
-        document.getElementById('modal-client-title').textContent = 'Editar Cliente';
-        document.getElementById('client-razao').value = c.razaoSocial || '';
-        document.getElementById('client-cnpj').value = c.cnpj || '';
-        document.getElementById('client-risco').value = c.grauRisco || 2;
-        document.getElementById('client-endereco').value = c.endereco || '';
-        document.getElementById('client-responsavel').value = c.responsavel || '';
-        document.getElementById('client-telefone').value = c.telefone || '';
-        document.getElementById('client-email').value = c.email || '';
-      } else {
-        document.getElementById('modal-client-title').textContent = 'Novo Cliente';
-      }
-      openModal('modal-client');
-    };
-
-    window.handleCnpjInput = (input) => {
-      let v = input.value.replace(/\D/g, '').slice(0, 14);
-      v = v.replace(/^(\d{2})(\d)/, '$1.$2');
-      v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
-      v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
-      v = v.replace(/(\d{4})(\d)/, '$1-$2');
-      input.value = v;
-      if (v.replace(/\D/g, '').length === 14) {
-        window.fetchCnpjData();
-      }
-    };
-
-    window.fetchCnpjData = async () => {
-      const rawCnpj = document.getElementById('client-cnpj').value.replace(/\D/g, '');
-      const statusEl = document.getElementById('cnpj-status');
-      const btn = document.getElementById('btn-fetch-cnpj');
-
-      if (rawCnpj.length !== 14) {
-        statusEl.textContent = 'Digite os 14 dígitos do CNPJ para buscar.';
-        statusEl.className = 'text-[11px] text-amber-600 mt-1';
-        return;
-      }
-
-      statusEl.textContent = 'Buscando informações na Receita...';
-      statusEl.className = 'text-[11px] text-sst-dark mt-1 font-medium';
-      btn.disabled = true;
-
-      try {
-        let razao = '', endereco = '', telefone = '', email = '';
-        try {
-          const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${rawCnpj}`);
-          if (resp.ok) {
-            const d = await resp.json();
-            razao = d.razao_social || d.nome_fantasia || '';
-            endereco = [
-              d.logradouro ? `${d.descricao_tipo_de_logradouro ? d.descricao_tipo_de_logradouro + ' ' : ''}${d.logradouro}` : '',
-              d.numero ? `nº ${d.numero}` : '',
-              d.complemento || '',
-              d.bairro || '',
-              d.municipio && d.uf ? `${d.municipio} - ${d.uf}` : (d.municipio || d.uf || '')
-            ].filter(Boolean).join(', ');
-            telefone = d.ddd_telefone_1 || '';
-            email = d.email || '';
-          }
-        } catch (e) {}
-
-        if (!razao) {
-          const resp2 = await fetch(`https://publica.cnpj.ws/cnpj/${rawCnpj}`);
-          if (!resp2.ok) throw new Error('CNPJ não encontrado');
-          const d2 = await resp2.json();
-          const est = d2.estabelecimento || {};
-          razao = d2.razao_social || est.nome_fantasia || '';
-          endereco = [
-            est.tipo_logradouro && est.logradouro ? `${est.tipo_logradouro} ${est.logradouro}` : (est.logradouro || ''),
-            est.numero ? `nº ${est.numero}` : '',
-            est.complemento || '',
-            est.bairro || '',
-            est.cidade && est.estado ? `${est.cidade.nome} - ${est.estado.sigla}` : ''
-          ].filter(Boolean).join(', ');
-          telefone = est.ddd1 && est.telefone1 ? `(${est.ddd1}) ${est.telefone1}` : '';
-          email = est.email || '';
-        }
-
-        document.getElementById('client-razao').value = razao;
-        if (endereco) document.getElementById('client-endereco').value = endereco;
-        if (telefone) document.getElementById('client-telefone').value = telefone;
-        if (email) document.getElementById('client-email').value = email;
-
-        statusEl.textContent = 'Dados preenchidos automaticamente!';
-        statusEl.className = 'text-[11px] text-emerald-600 mt-1 font-medium';
-        showToast('Dados do CNPJ carregados!');
-      } catch (err) {
-        statusEl.textContent = 'Não foi possível consultar este CNPJ automaticamente.';
-        statusEl.className = 'text-[11px] text-rose-600 mt-1';
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.saveClient = async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('client-id').value;
-      const data = {
-        razaoSocial: document.getElementById('client-razao').value.trim(),
-        cnpj: document.getElementById('client-cnpj').value.trim(),
-        grauRisco: Number(document.getElementById('client-risco').value),
-        endereco: document.getElementById('client-endereco').value.trim(),
-        responsavel: document.getElementById('client-responsavel').value.trim(),
-        telefone: document.getElementById('client-telefone').value.trim(),
-        email: document.getElementById('client-email').value.trim()
-      };
-      if (state.user) {
-        if (id) await updateDoc(docRef('sst_clients', id), data);
-        else await addDoc(colRef('sst_clients'), data);
-      } else {
-        if (id) {
-          const idx = state.clients.findIndex(x => x.id === id);
-          if (idx > -1) state.clients[idx] = { id, ...data };
-        } else {
-          state.clients.push({ id: 'c_' + Date.now(), ...data });
-        }
-        saveLocal();
-        renderAll();
-      }
-      closeModal('modal-client');
-      showToast(id ? 'Cliente atualizado!' : 'Cliente cadastrado!');
-    };
-
-    // ================= EQUIPE =================
-    function renderTeam() {
-      const grid = document.getElementById('team-grid');
-      if (state.team.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">Nenhum membro cadastrado.</div>`;
-        return;
-      }
-      grid.innerHTML = state.team.map(t => {
-        const initials = (t.nome || 'U').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
-        const tasksCount = state.tasks.filter(x => x.responsavelId === t.id && x.status !== 'Concluído').length;
-        return `
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
-            <div class="flex items-start gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-sst-dark text-white font-bold flex items-center justify-center shrink-0 text-base">${initials}</div>
-              <div class="min-w-0 flex-1">
-                <h4 class="font-bold text-slate-800 truncate">${t.nome}</h4>
-                <p class="text-xs font-semibold text-sst-dark">${t.cargo}</p>
-                <p class="text-xs text-slate-500 mt-1 font-mono">${t.registro}</p>
-                <p class="text-xs text-slate-500 mt-0.5 truncate">${t.email}</p>
-                <span class="inline-block mt-2.5 text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">${tasksCount} tarefa(s) ativa(s)</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-end gap-1.5 pt-3 border-t border-slate-100">
-              <button onclick="openTeamModal('${t.id}')" class="px-3 py-1.5 text-xs font-semibold text-sst-dark bg-sst-soft hover:bg-blue-100 rounded-lg transition-colors">Editar</button>
-              <button onclick="deleteTeamMember('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Excluir membro">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.openTeamModal = (id = '') => {
-      document.getElementById('form-team').reset();
-      document.getElementById('team-id').value = id;
-      if (id) {
-        const t = state.team.find(x => x.id === id);
-        if (!t) return;
-        document.getElementById('modal-team-title').textContent = 'Editar Membro da Equipe';
-        document.getElementById('team-nome').value = t.nome || '';
-        document.getElementById('team-email').value = t.email || '';
-        document.getElementById('team-cargo').value = t.cargo || 'Técnico de Segurança';
-        document.getElementById('team-registro').value = t.registro || '';
-      } else {
-        document.getElementById('modal-team-title').textContent = 'Adicionar Membro da Equipe';
-      }
-      openModal('modal-team');
-    };
-
-    window.saveTeamMember = async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('team-id').value;
-      const data = {
-        nome: document.getElementById('team-nome').value.trim(),
-        email: document.getElementById('team-email').value.trim(),
-        cargo: document.getElementById('team-cargo').value,
-        registro: document.getElementById('team-registro').value.trim()
-      };
-      if (state.user) {
-        if (id) await updateDoc(docRef('sst_team', id), data);
-        else await addDoc(colRef('sst_team'), data);
-      } else {
-        if (id) {
-          const idx = state.team.findIndex(x => x.id === id);
-          if (idx > -1) state.team[idx] = { id, ...data };
-        } else {
-          state.team.push({ id: 'e_' + Date.now(), ...data });
-        }
-        saveLocal();
-        renderAll();
-      }
-      closeModal('modal-team');
-      showToast(id ? 'Membro atualizado!' : 'Membro adicionado à equipe!');
-    };
-
-    window.deleteTeamMember = (id) => {
-      openConfirm('Excluir membro da equipe?', 'As tarefas e projetos vinculados permanecerão salvos, mas ficarão sem responsável atribuído.', async () => {
-        if (state.user) {
-          await deleteDoc(docRef('sst_team', id));
-        } else {
-          state.team = state.team.filter(t => t.id !== id);
-          saveLocal();
-          renderAll();
-        }
-        showToast('Membro removido da equipe.');
-      });
-    };
-
-    // ================= INSPEÇÕES, EDIÇÃO & RELATÓRIO PDF =================
-    let sigCanvas, sigCtx, isDrawing = false;
-
-    function initSignatureCanvas(existingDataUrl = '') {
-      sigCanvas = document.getElementById('signature-canvas');
-      if (!sigCanvas) return;
-      const rect = sigCanvas.parentElement.getBoundingClientRect();
-      sigCanvas.width = Math.max(rect.width, 300);
-      sigCanvas.height = 144;
-      sigCtx = sigCanvas.getContext('2d');
-      sigCtx.strokeStyle = '#1F4E78';
-      sigCtx.lineWidth = 2.4;
-      sigCtx.lineCap = 'round';
-      sigCtx.lineJoin = 'round';
-
-      if (existingDataUrl) {
-        const img = new Image();
-        img.onload = () => sigCtx.drawImage(img, 0, 0);
-        img.src = existingDataUrl;
-      }
-
-      const getPos = (e) => {
-        const r = sigCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - r.left, y: clientY - r.top };
-      };
-      const start = (e) => { e.preventDefault(); isDrawing = true; state.signatureDirty = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
-      const move = (e) => { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
-      const stop = () => { isDrawing = false; };
-
-      sigCanvas.onmousedown = start;
-      sigCanvas.onmousemove = move;
-      window.onmouseup = stop;
-      sigCanvas.ontouchstart = start;
-      sigCanvas.ontouchmove = move;
-      sigCanvas.ontouchend = stop;
-    }
-
-    window.clearSignature = () => {
-      if (sigCtx && sigCanvas) {
-        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-        state.signatureDirty = false;
-      }
-    };
-
-    window.handlePhotoPreview = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 800;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          state.photoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          const preview = document.getElementById('insp-foto-preview');
-          preview.src = state.photoDataUrl;
-          preview.classList.remove('hidden');
-          document.getElementById('btn-remove-photo').classList.remove('hidden');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.clearPhotoPreview = () => {
-      state.photoDataUrl = '';
-      document.getElementById('insp-foto-input').value = '';
-      const preview = document.getElementById('insp-foto-preview');
-      preview.src = '';
-      preview.classList.add('hidden');
-      document.getElementById('btn-remove-photo').classList.add('hidden');
-    };
-
-    window.openInspectionModal = (id = '') => {
-      document.getElementById('form-inspection').reset();
-      document.getElementById('insp-id').value = id;
-      clearPhotoPreview();
-      state.signatureDirty = false;
-      let existingSig = '';
-
-      if (id) {
-        const insp = state.inspections.find(x => x.id === id);
-        if (!insp) return;
-        document.getElementById('modal-insp-title').textContent = 'Editar Inspeção em Campo';
-        document.getElementById('insp-tarefa').value = insp.tarefaId || '';
-        document.getElementById('insp-status').value = insp.status || 'Aberta';
-        document.getElementById('insp-data').value = insp.dataHora || '';
-        document.getElementById('insp-nc').value = insp.naoConformidade || '';
-        document.getElementById('insp-plano').value = insp.planoAcao || '';
-        if (insp.foto) {
-          state.photoDataUrl = insp.foto;
-          const preview = document.getElementById('insp-foto-preview');
-          preview.src = insp.foto;
-          preview.classList.remove('hidden');
-          document.getElementById('btn-remove-photo').classList.remove('hidden');
-        }
-        if (insp.assinatura) {
-          existingSig = insp.assinatura;
-          state.signatureDirty = true;
-        }
-      } else {
-        document.getElementById('modal-insp-title').textContent = 'Registrar Inspeção e Evidência';
-        document.getElementById('insp-status').value = 'Aberta';
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        document.getElementById('insp-data').value = now.toISOString().slice(0, 16);
-      }
-      openModal('modal-inspection');
-      setTimeout(() => initSignatureCanvas(existingSig), 80);
-    };
-
-    window.saveInspection = async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('insp-id').value;
-      const assinatura = state.signatureDirty && sigCanvas ? sigCanvas.toDataURL('image/png') : '';
-      const data = {
-        tarefaId: document.getElementById('insp-tarefa').value,
-        status: document.getElementById('insp-status').value || 'Aberta',
-        dataHora: document.getElementById('insp-data').value,
-        naoConformidade: document.getElementById('insp-nc').value.trim(),
-        planoAcao: document.getElementById('insp-plano').value.trim(),
-        foto: state.photoDataUrl || '',
-        assinatura
-      };
-      if (state.user) {
-        if (id) await updateDoc(docRef('sst_inspections', id), data);
-        else await addDoc(colRef('sst_inspections'), data);
-      } else {
-        if (id) {
-          const idx = state.inspections.findIndex(x => x.id === id);
-          if (idx > -1) state.inspections[idx] = { id, ...data };
-        } else {
-          state.inspections.unshift({ id: 'i_' + Date.now(), ...data });
-        }
-        saveLocal();
-        renderDashboard();
-        renderInspections();
-      }
-      closeModal('modal-inspection');
-      showToast(id ? 'Inspeção atualizada!' : 'Inspeção registrada com sucesso!');
-    };
-
-    window.deleteInspection = (id) => {
-      openConfirm('Excluir inspeção?', 'A evidência e a assinatura serão removidas permanentemente.', async () => {
-        if (state.user) {
-          await deleteDoc(docRef('sst_inspections', id));
-        } else {
-          state.inspections = state.inspections.filter(i => i.id !== id);
-          saveLocal();
-          renderDashboard();
-          renderInspections();
-        }
-        showToast('Inspeção excluída.');
-      });
-    };
-
-    window.printInspectionReport = (id) => {
-      const i = state.inspections.find(x => x.id === id);
-      if (!i) return;
-      const task = state.tasks.find(t => t.id === i.tarefaId);
-      const cliente = task ? getClientName(task.clienteId) : '-';
-      const resp = task ? getTeamName(task.responsavelId) : '-';
       const w = window.open('', '_blank');
       w.document.write(`
         <!DOCTYPE html>
         <html lang="pt-BR">
         <head>
           <meta charset="UTF-8" />
-          <title>Relatório de Inspeção SST</title>
+          <title>Relatório da Tarefa - ${t.titulo}</title>
           <style>
-            body { font-family: Arial, sans-serif; color: #1e293b; padding: 32px; max-width: 800px; margin: 0 auto; }
-            .header { border-bottom: 3px solid #1F4E78; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-            .header h1 { margin: 0; color: #1F4E78; font-size: 22px; }
-            .meta { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; font-size: 13px; line-height: 1.6; }
+            body { font-family: Arial, sans-serif; color: #1e293b; padding: 32px; max-width: 820px; margin: 0 auto; }
+            .header { border-bottom: 3px solid #1F4E78; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+            .header h1 { margin: 0; color: #1F4E78; font-size: 20px; }
+            .meta { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; font-size: 13px; line-height: 1.7; }
             .box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 16px; }
-            .box h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; color: #1F4E78; }
-            .photo { max-width: 100%; max-height: 360px; border-radius: 8px; border: 1px solid #cbd5e1; }
-            .sig { height: 70px; border: 1px solid #cbd5e1; background: #f8fafc; padding: 6px; border-radius: 6px; }
+            .box h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; color: #1F4E78; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            th { text-align: left; padding: 8px; background: #f1f5f9; border-bottom: 2px solid #cbd5e1; font-size: 11px; text-transform: uppercase; color: #475569; }
+            .total-row { font-size: 15px; font-weight: bold; color: #047857; text-align: right; margin-top: 10px; }
             @media print { button { display: none; } }
           </style>
         </head>
         <body>
           <div class="header">
             <div>
-              <h1>Relatório de Inspeção Técnica — SST</h1>
-              <small>Status: <strong>${i.status || 'Aberta'}</strong></small>
+              <h1>Relatório da Tarefa</h1>
+              <small>Tipo: <strong>${t.tipo}</strong> &nbsp;|&nbsp; Status: <strong>${t.status}</strong> &nbsp;|&nbsp; Prioridade: <strong>${t.prioridade}</strong></small>
             </div>
             <button onclick="window.print()" style="padding:8px 14px;background:#1F4E78;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Imprimir / Salvar PDF</button>
           </div>
           <div class="meta">
+            <strong>Tarefa:</strong> ${t.titulo}<br/>
             <strong>Empresa / Cliente:</strong> ${cliente}<br/>
-            <strong>Tarefa Vinculada:</strong> ${task ? task.titulo : '-'}<br/>
-            <strong>Responsável Técnico:</strong> ${resp}<br/>
-            <strong>Data da Inspeção:</strong> ${formatDateBR(i.dataHora)}
+            <strong>Projeto Vinculado:</strong> ${proj ? `${proj.codigo} - ${proj.nome}` : 'Sem projeto'}<br/>
+            <strong>Responsável:</strong> ${resp}<br/>
+            <strong>Início:</strong> ${formatDateBR(t.dataInicio)} &nbsp;|&nbsp; <strong>Prazo:</strong> ${formatDateBR(t.prazo)}
+          </div>
+          ${t.observacoes ? `<div class="box"><h3>Observações Técnicas</h3><p style="margin:0;font-size:13px;white-space:pre-line;">${t.observacoes}</p></div>` : ''}
+          <div class="box">
+            <h3>Subtarefas / Checklist e Custos</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:130px;">Status</th>
+                  <th>Descrição da Subtarefa</th>
+                  <th style="width:120px;text-align:right;">Valor</th>
+                </tr>
+              </thead>
+              <tbody>${subRows}</tbody>
+            </table>
+            <div class="total-row">Valor Total da Tarefa: ${formatMoneyBR(valorFinal)}</div>
           </div>
           <div class="box">
-            <h3>Não Conformidade Identificada</h3>
-            <p>${i.naoConformidade}</p>
+            <h3>Anexos e Links (${anexos.length})</h3>
+            <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;">${anexoItems}</ul>
           </div>
-          <div class="box">
-            <h3>Plano de Ação (5W2H)</h3>
-            <p>${i.planoAcao}</p>
-          </div>
-          ${i.foto ? `<div class="box"><h3>Evidência Fotográfica</h3><img class="photo" src="${i.foto}" /></div>` : ''}
-          ${i.assinatura ? `<div class="box"><h3>Assinatura do Responsável / Cliente</h3><img class="sig" src="${i.assinatura}" /></div>` : ''}
         </body>
         </html>
       `);
@@ -3499,7 +3033,7 @@
       const syncSub = document.getElementById('sync-sub');
 
       // Carrega o backup enviado automaticamente na primeira abertura desta versão
-      const BACKUP_SEED_KEY = 'sst_backup_2026_12_25_applied';
+      const BACKUP_SEED_KEY = 'sst_backup_2026_12_26_applied';
       const hasLocal = loadLocal();
       if (!localStorage.getItem(BACKUP_SEED_KEY) || !hasLocal || (state.clients.length === 0 && state.tasks.length === 0 && state.projects.length === 0)) {
         loadLocalFallbackSeed();
