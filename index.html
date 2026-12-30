@@ -127,7 +127,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <div class="leading-tight">
             <div class="font-semibold text-white">Salvo Automaticamente</div>
-            <div class="text-[10px] text-slate-300">Backup de 30/12/2026 (02:15)</div>
+            <div id="last-backup-label" class="text-[10px] text-slate-300">Aguardando atualização...</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -400,9 +400,10 @@
           </select>
           <select id="filter-bill-status" onchange="renderBills()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
             <option value="">Todos os status</option>
+            <option value="ComRecebido">Já Recebidos (Parcial + Total)</option>
             <option value="Pendente">Pendente</option>
             <option value="Parcial">Parcial (50%)</option>
-            <option value="Recebido">Recebido / Pago</option>
+            <option value="Recebido">Recebido / Pago (100%)</option>
             <option value="Vencido">Vencidos</option>
           </select>
           <select id="filter-bill-month" onchange="renderBills()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
@@ -1060,8 +1061,8 @@
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl"></div>
 
   <script>
-    // ================= DADOS DO BACKUP (30/12/2026 - 02:15) =================
-    const STORAGE_KEY = 'sst_gestao_state_v20261230_0215';
+    // ================= DADOS DO BACKUP (30/12/2026 - 02:49) =================
+    const STORAGE_KEY = 'sst_gestao_state_v20261230_2';
 
     const getBackupSeedData = () => ({
       clients: [
@@ -1069,8 +1070,9 @@
         { id: "Fo8aC0aZFQffuwin2Lx9", razaoSocial: "DOCE DO CEU CONFEITARIA LTDA", email: "paula.scofano07@gmail.com", telefone: "2299963496", responsavel: "Paula Scofando", grauRisco: 2, endereco: "AVENIDA BENTO PESSANHA, nº 800, QUIOSQ23, BAIRRO DA GLORIA, MACAE - RJ", cnpj: "65.670.490/0001-89" },
         { id: "c_metalurgica_silva", razaoSocial: "R L LAGUARDIA SERVICOS DE MANUTENCAO DE MAQUINAS E EQUIPAMENTOS LTDA", email: "rkequipamentos@outlook.com.br", telefone: "22999933379", responsavel: "Rodrigo de Lima Laguardia", grauRisco: 3, endereco: "RUA 47, nº 101, CASA 03, RES PRAIA ANCORA, RIO DAS OSTRAS - RJ", cnpj: "63.245.508/0001-70" },
         { id: "c_supermercado_bom_preco", razaoSocial: "DAUMEN TREINAMENTOS INDUSTRIAIS E CURSOS NORMATIVOS LTDA", email: "leonardo@daumen.com.br", telefone: "22992081822", responsavel: "Leonardo Freitas", grauRisco: 2, endereco: "RUA DOUTORA MARLENE BRASILEIRO MARTINS, nº 315, VALE ENCANTADO, MACAE - RJ", cnpj: "46.289.848/0001-83" },
-        { id: "mFbLLbCg4F7xDgTqugrl", razaoSocial: "A LOPES CARDOZO LANCHONETE BURGERS", email: "streetsoundtuning@hotmail.com", telefone: "22997358968", responsavel: "Amanda", grauRisco: 1, endereco: "COSTA DO SOL, MACAE - RJ", cnpj: "55.952.613/0001-10" },
-        { id: "c_1798581822443", cnpj: "26.080.080/0001-26", grauRisco: 4, razaoSocial: "Engemont Usinagem e Serviços Industriais LTDA", responsavel: "Juliane", telefone: "22991017643", email: "juliane.andrade@engemontsrv.com", endereco: "Rod. Amaral Peixoto, S/N, Lote Imperial (Lotes 69, 71 e 105), Mar do Norte, Rio das Ostras – RJ, CEP 28.898-000" }
+        { id: "mFbLLbCg4F7xDgTqugrl", cnpj: "55.952.613/0001-10", grauRisco: 1, razaoSocial: "A LOPES CARDOZO LANCHONETE BURGERS", nomeFantasia: "CARANGOS BURGERS", responsavel: "Amanda", telefone: "22997358968", email: "streetsoundtuning@hotmail.com", endereco: "COSTA DO SOL, MACAE - RJ, CEP 27923390" },
+        { id: "c_1798581822443", cnpj: "26.080.080/0001-26", grauRisco: 4, razaoSocial: "Engemont Usinagem e Serviços Industriais LTDA", responsavel: "Juliane", telefone: "22991017643", email: "juliane.andrade@engemontsrv.com", endereco: "Rod. Amaral Peixoto, S/N, Lote Imperial (Lotes 69, 71 e 105), Mar do Norte, Rio das Ostras – RJ, CEP 28.898-000" },
+        { id: "c_1798597341379", cnpj: "30.104.626/0001-09", grauRisco: 1, razaoSocial: "POZZATTI LOCACAO DE EQUIPAMENTOS LTDA", nomeFantasia: "MESTRE DA OBRA - LOCACAO DE EQUIPAMENTOS", responsavel: "Gustavo Cides Pozzatti", telefone: "2292780492", email: "macae@mestredaobralocacoes.com.br", endereco: "RUA COMERCIANTE JONAS MUSSI, nº 281, SALA QUADRA141, SOL Y MAR, MACAE - RJ, CEP 27940550" }
       ],
       team: [
         { id: "e_joao_pereira", nome: "CARLOS EDUARDO TELES DOS SANTOS", registro: "MTE 0045021", cargo: "Técnico de Segurança", email: "carlos@dialos.com.br" }
@@ -1078,7 +1080,8 @@
       projects: [
         { id: "jO5HaVEkZitxpK7FaVax", codigo: "PRJ-002", nome: "ISO 9001", clienteId: "3Ge5bSkCkEkuibwIIy52", responsavelId: "e_joao_pereira", dataInicio: "2026-12-25", prazo: "2027-01-24", status: "Em Andamento", descricao: "" },
         { id: "jlzRSIwzNFU6nIABDUlH", codigo: "PRJ-003", nome: "Refeitório Daumen", clienteId: "c_supermercado_bom_preco", responsavelId: "e_joao_pereira", dataInicio: "2026-12-25", prazo: "2027-01-24", status: "Em Andamento", descricao: "" },
-        { id: "p_1798585838224", codigo: "PRJ-004", nome: "PGR e PCMSO", clienteId: "c_metalurgica_silva", responsavelId: "e_joao_pereira", dataInicio: "2026-12-29", prazo: "2026-12-29", status: "Em Andamento", descricao: "Originado da proposta PROP-002 (R$ 800,00). Aprovada pelo whatsapp" }
+        { id: "p_1798585838224", codigo: "PRJ-004", nome: "PGR e PCMSO", clienteId: "c_metalurgica_silva", responsavelId: "e_joao_pereira", dataInicio: "2026-12-29", prazo: "2026-12-29", status: "Em Andamento", descricao: "Originado da proposta PROP-002 (R$ 800,00). Aprovada pelo whatsapp" },
+        { id: "p_1798597824531", codigo: "PRJ-004", nome: "PGR e PCMSO", clienteId: "c_1798597341379", responsavelId: "e_joao_pereira", dataInicio: "2026-07-28", prazo: "2027-01-15", status: "Em Andamento", descricao: "Originado da proposta PROP-003 (R$ 950,00)." }
       ],
       tasks: [
         {
@@ -1121,7 +1124,48 @@
           id: "b_1798585838224",
           titulo: "[A Receber] PROP-002 - PGR e PCMSO (R L LAGUARDIA SERVICOS DE MANUTENCAO DE MAQUINAS E EQUIPAMENTOS LTDA)",
           valor: 800,
+          valorRecebido: 400,
+          status: "Parcial",
+          repasse: 350,
+          imposto: 0,
+          repasseDesc: "Clínica EJL - PCMSO",
           vencimento: "2026-12-29",
+          tipo: "Corporativo"
+        },
+        {
+          id: "b_1798597824531",
+          titulo: "[A Receber] PROP-003 - PGR e PCMSO (POZZATTI LOCACAO DE EQUIPAMENTOS LTDA)",
+          valor: 950,
+          valorRecebido: 450,
+          status: "Parcial",
+          repasse: 350,
+          imposto: 95,
+          repasseDesc: "Clínica EJL - PCMSO",
+          vencimento: "2026-12-30",
+          tipo: "Corporativo"
+        },
+        {
+          id: "b_1798598033290",
+          titulo: "[Contrato 12/2026] Assessoria SST Mensal (SAMPE ENGENHARIA LTDA)",
+          valor: 18500,
+          valorRecebido: 5000,
+          status: "Parcial",
+          repasse: 0,
+          imposto: 2000,
+          repasseDesc: "Clínica EJL - PCMSO",
+          vencimento: "2027-01-20",
+          tipo: "Corporativo"
+        },
+        {
+          id: "b_1798598036226",
+          titulo: "[Contrato 12/2026] Assessoria SST Mensal (SAMPE ENGENHARIA LTDA)",
+          valor: 1500,
+          valorRecebido: 0,
+          status: "Pendente",
+          repasse: 0,
+          imposto: 200,
+          repasseDesc: "",
+          vencimento: "2026-12-10",
           tipo: "Corporativo"
         }
       ],
@@ -1159,9 +1203,53 @@
           fileData: "",
           observacoes: "Aprovada pelo whatsapp",
           convertedProjectId: "p_1798585838224"
+        },
+        {
+          id: "prop_1798597590155",
+          codigo: "PROP-003",
+          titulo: "PGR e PCMSO",
+          clienteId: "c_1798597341379",
+          leadNome: "",
+          valor: 950,
+          impostoPct: 10,
+          imposto: 95,
+          repasse: 350,
+          repasseDesc: "Clínica EJL - PCMSO",
+          dataEnvio: "2026-07-28",
+          validade: "",
+          status: "Aprovada",
+          linkUrl: "https://drive.google.com/file/d/1otlNe6fk3vKu1HmUdINUr3SXyqfUGsk8/view?usp=drive_link",
+          fileName: "",
+          fileType: "",
+          fileData: "",
+          observacoes: "",
+          convertedProjectId: "p_1798597824531"
         }
       ],
-      contracts: [],
+      contracts: [
+        {
+          id: "ct_1798597999451",
+          clienteId: "3Ge5bSkCkEkuibwIIy52",
+          titulo: "Assessoria SST Mensal",
+          valor: 1500,
+          diaVencimento: 10,
+          status: "Ativo",
+          dataInicio: "2026-10-20",
+          dataFim: "",
+          observacoes: ""
+        },
+        {
+          id: "ct_1798598031731",
+          clienteId: "3Ge5bSkCkEkuibwIIy52",
+          titulo: "Assessoria SST Mensal",
+          valor: 18500,
+          diaVencimento: 10,
+          status: "Ativo",
+          dataInicio: "2026-10-01",
+          dataFim: "",
+          observacoes: ""
+        }
+      ],
       personalTasks: [{ id: "pt1", titulo: "Revisar planejamento da semana", prazo: "2026-12-25", categoria: "Profissional", done: false }],
       personalNotes: [{ id: "pn1", titulo: "Ideias para a consultoria", categoria: "Ideias", texto: "Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.", updatedAt: "23/12/2026" }]
     });
@@ -1180,7 +1268,18 @@
     let calendarDate = new Date(2026, 11, 1);
 
     const saveLocal = () => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateLastBackupLabel();
+      } catch (e) {}
+    };
+
+    const updateLastBackupLabel = (dateObj = new Date()) => {
+      const el = document.getElementById('last-backup-label');
+      if (!el) return;
+      const d = dateObj.toLocaleDateString('pt-BR');
+      const h = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      el.textContent = `Atualizado em ${d} (${h})`;
     };
 
     // ================= HELPERS =================
@@ -1674,8 +1773,9 @@
       // Gera automaticamente o lançamento em Lembretes Financeiros (A Receber)
       if (!Array.isArray(state.bills)) state.bills = [];
       const clientLabel = p.clienteId ? getClientName(p.clienteId) : (p.leadNome || 'Cliente');
+      const billId = 'b_' + Date.now();
       state.bills.push({
-        id: 'b_' + Date.now(),
+        id: billId,
         titulo: `[A Receber] ${p.codigo} - ${p.titulo} (${clientLabel})`,
         valor: Number(p.valor) || 0,
         valorRecebido: 0,
@@ -1686,6 +1786,24 @@
         vencimento: p.validade || todayIso,
         tipo: 'Corporativo'
       });
+
+      // Se houver repasse para terceiro/clínica, gera automaticamente a pendência [A Pagar]
+      if ((Number(p.repasse) || 0) > 0) {
+        state.bills.push({
+          id: 'b_rep_' + Date.now(),
+          originBillId: billId,
+          isRepasse: true,
+          titulo: `[A Pagar] Repasse${p.repasseDesc ? ` (${p.repasseDesc})` : ''} - ${p.codigo} ${p.titulo}`,
+          valor: Number(p.repasse) || 0,
+          valorRecebido: 0,
+          status: 'Pendente',
+          repasse: 0,
+          repasseDesc: '',
+          imposto: 0,
+          vencimento: p.validade || todayIso,
+          tipo: 'Corporativo'
+        });
+      }
 
       p.convertedProjectId = projId;
       saveLocal(); renderAll(); switchTab('projects'); showToast(`Proposta ${p.codigo} convertida em Projeto e lançada no Financeiro!`);
@@ -2273,6 +2391,34 @@
       };
       if (id) state.bills = state.bills.map(x => x.id === id ? obj : x);
       else state.bills.push(obj);
+
+      // Se este lançamento tiver Repasse > 0 (e não for ele mesmo um repasse), cria/atualiza a pendência [A Pagar]
+      if (!obj.isRepasse && obj.repasse > 0) {
+        const repIdx = state.bills.findIndex(x => x.originBillId === obj.id);
+        const repTitle = `[A Pagar] Repasse${obj.repasseDesc ? ` (${obj.repasseDesc})` : ''} - ${obj.titulo.replace(/^\[A Receber\]\s*/i, '')}`;
+        if (repIdx >= 0) {
+          state.bills[repIdx].titulo = repTitle;
+          state.bills[repIdx].valor = obj.repasse;
+          state.bills[repIdx].vencimento = obj.vencimento;
+          state.bills[repIdx].tipo = obj.tipo;
+        } else {
+          state.bills.push({
+            id: 'b_rep_' + Date.now(),
+            originBillId: obj.id,
+            isRepasse: true,
+            titulo: repTitle,
+            valor: obj.repasse,
+            valorRecebido: 0,
+            status: 'Pendente',
+            repasse: 0,
+            repasseDesc: '',
+            imposto: 0,
+            vencimento: obj.vencimento,
+            tipo: obj.tipo
+          });
+        }
+      }
+
       saveLocal(); closeModal('modal-bill'); renderAll(); showToast('Lembrete financeiro salvo!');
     };
 
@@ -2390,48 +2536,6 @@
       saveLocal(); closeModal('modal-note'); renderPersonal(); showToast(id ? 'Anotação atualizada!' : 'Anotação salva!');
     };
 
-    window.addPersonalTask = (e) => {
-      e.preventDefault();
-      if (!Array.isArray(state.personalTasks)) state.personalTasks = [];
-      const titulo = document.getElementById('pt-title').value.trim();
-      if (!titulo) return;
-      state.personalTasks.push({
-        id: 'pt_' + Date.now(),
-        titulo,
-        categoria: document.getElementById('pt-cat').value,
-        prazo: document.getElementById('pt-date').value,
-        done: false
-      });
-      document.getElementById('pt-title').value = '';
-      document.getElementById('pt-date').value = '';
-      saveLocal(); renderPersonal(); showToast('Tarefa pessoal adicionada!');
-    };
-
-    window.togglePersonalTask = (id) => {
-      state.personalTasks = (state.personalTasks || []).map(p => p.id === id ? { ...p, done: !p.done } : p);
-      saveLocal(); renderPersonal();
-    };
-
-    window.openNoteModal = () => {
-      document.getElementById('note-titulo').value = '';
-      document.getElementById('note-cat').value = 'Ideias';
-      document.getElementById('note-texto').value = '';
-      openModal('modal-note');
-    };
-
-    window.saveNote = (e) => {
-      e.preventDefault();
-      if (!Array.isArray(state.personalNotes)) state.personalNotes = [];
-      state.personalNotes.push({
-        id: 'pn_' + Date.now(),
-        titulo: document.getElementById('note-titulo').value.trim(),
-        categoria: document.getElementById('note-cat').value.trim() || 'Ideias',
-        texto: document.getElementById('note-texto').value.trim(),
-        updatedAt: new Date().toLocaleDateString('pt-BR')
-      });
-      saveLocal(); closeModal('modal-note'); renderPersonal(); showToast('Anotação salva!');
-    };
-
     window.printTaskReport = (taskId) => {
       const t = state.tasks.find(x => x.id === taskId);
       if (!t) return;
@@ -2476,7 +2580,7 @@
       return { total, rec, rep, imp, liq, rest, pct, st, isOverdue };
     };
 
-    const getFilteredBills = () => {
+    const getFilteredBills = (ignoreStatus = false) => {
       const q = (document.getElementById('filter-bill-search')?.value || '').toLowerCase().trim();
       const tipo = document.getElementById('filter-bill-tipo')?.value || '';
       const status = document.getElementById('filter-bill-status')?.value || '';
@@ -2485,9 +2589,12 @@
         const info = getBillComputed(b);
         if (q && !(b.titulo || '').toLowerCase().includes(q)) return false;
         if (tipo && b.tipo !== tipo) return false;
-        if (status === 'Vencido' && !info.isOverdue) return false;
-        if (status && status !== 'Vencido' && info.st !== status) return false;
         if (month && !(b.vencimento || '').startsWith(month)) return false;
+        if (!ignoreStatus) {
+          if (status === 'ComRecebido' && info.rec <= 0) return false;
+          if (status === 'Vencido' && !info.isOverdue) return false;
+          if (status && status !== 'Vencido' && status !== 'ComRecebido' && info.st !== status) return false;
+        }
         return true;
       });
     };
@@ -2506,10 +2613,11 @@
 
     window.renderBills = () => {
       populateBillMonths();
-      const filtered = getFilteredBills();
+      const baseFiltered = getFilteredBills(true);
+      const filtered = getFilteredBills(false);
 
       let sumTotal = 0, sumRec = 0, sumRest = 0, overdueCount = 0, overdueVal = 0;
-      filtered.forEach(b => {
+      baseFiltered.forEach(b => {
         const info = getBillComputed(b);
         sumTotal += info.total;
         sumRec += info.rec;
@@ -2544,7 +2652,7 @@
       if (progEl) {
         progEl.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold mb-2">
-            <span class="text-slate-700">Progresso de Recebimento (${filtered.length} lançamento(s))</span>
+            <span class="text-slate-700">Progresso de Recebimento (${baseFiltered.length} lançamento(s) no período)</span>
             <span class="text-emerald-700">${recPct}% recebido — ${formatCurrency(sumRec)} de ${formatCurrency(sumTotal)}</span>
           </div>
           <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -2700,12 +2808,14 @@
 
     // ================= BACKUP JSON =================
     window.exportBackup = () => {
-      const data = { app: "Gestão de tarefas pessoal e profissional", version: 2, exportedAt: new Date().toISOString(), ...state };
+      const now = new Date();
+      const data = { app: "Gestão de tarefas pessoal e profissional", version: 2, exportedAt: now.toISOString(), ...state };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup_gestao_tarefas_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup_gestao_tarefas_${now.toISOString().slice(0, 10)}.json`;
       a.click();
+      updateLastBackupLabel(now);
       showToast('Backup exportado!');
     };
 
@@ -3050,6 +3160,7 @@
     window.onload = () => {
       setTaskView('kanban');
       renderAll();
+      updateLastBackupLabel();
       switchTab('dashboard');
     };
   </script>
