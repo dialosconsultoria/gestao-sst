@@ -127,7 +127,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <div class="leading-tight">
             <div class="font-semibold text-white">Salvo Automaticamente</div>
-            <div class="text-[10px] text-slate-300">Backup de 30/12/2026</div>
+            <div class="text-[10px] text-slate-300">Backup de 30/12/2026 (02:15)</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -683,7 +683,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1">CNPJ</label>
-            <input id="client-cnpj" type="text" placeholder="00.000.000/0001-00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <div class="flex gap-1.5">
+              <input id="client-cnpj" type="text" placeholder="00.000.000/0001-00" onblur="autoLookupCnpj()" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              <button type="button" id="btn-buscar-cnpj" onclick="lookupCnpj()" class="px-3 py-2 rounded-xl bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold flex items-center gap-1 shrink-0 transition" title="Buscar dados na Receita Federal">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i> Buscar
+              </button>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Grau de Risco</label>
@@ -695,6 +700,10 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Razão Social *</label>
           <input id="client-razao" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nome Fantasia (Opcional)</label>
+          <input id="client-fantasia" type="text" placeholder="Ex: Daumen Treinamentos" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -800,6 +809,27 @@
           <button type="button" onclick="setBillReceivedPct(0.5)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-semibold text-amber-800">50% (Parcial)</button>
           <button type="button" onclick="setBillReceivedPct(1)" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-xs font-semibold text-emerald-800">100% (Total)</button>
         </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+          <div class="text-[11px] font-bold uppercase text-slate-600">Custos & Lucro Líquido</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Repasse / Terceiro (R$)</label>
+              <input id="bill-repasse" type="number" step="0.01" min="0" value="0" oninput="updateBillStatusPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Imposto (R$)</label>
+              <input id="bill-imposto" type="number" step="0.01" min="0" value="0" oninput="updateBillStatusPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição do Repasse (Opcional)</label>
+            <input id="bill-repasse-desc" type="text" placeholder="Ex: Clínica / EJL (PCMSO)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-200">
+            <span class="font-semibold text-slate-600">Lucro Líquido Previsto:</span>
+            <span id="bill-liquido-preview" class="font-bold text-emerald-700">R$ 0,00</span>
+          </div>
+        </div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label><select id="bill-tipo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"><option value="Corporativo">Corporativo</option><option value="Pessoal">Pessoal</option></select></div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeModal('modal-bill')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Cancelar</button>
@@ -897,7 +927,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Valor (R$) *</label>
-            <input id="proposal-valor" type="number" step="0.01" required value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <input id="proposal-valor" type="number" step="0.01" required value="0" oninput="updateProposalNetPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Data de Envio *</label>
@@ -906,6 +936,31 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Validade</label>
             <input id="proposal-validade" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+          <div class="text-[11px] font-bold uppercase text-slate-600">Imposto & Repasse (Cálculo de Lucro)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Imposto (%)</label>
+              <input id="proposal-imposto-pct" type="number" step="0.01" min="0" value="0" placeholder="Ex: 6" oninput="updateProposalNetPreview('pct')" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Imposto (R$)</label>
+              <input id="proposal-imposto" type="number" step="0.01" min="0" value="0" oninput="updateProposalNetPreview('val')" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Repasse / Terceiro (R$)</label>
+              <input id="proposal-repasse" type="number" step="0.01" min="0" value="0" oninput="updateProposalNetPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição do Repasse (Opcional)</label>
+            <input id="proposal-repasse-desc" type="text" placeholder="Ex: Clínica / EJL (PCMSO)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-200">
+            <span class="font-semibold text-slate-600">Valor Líquido Estimado (Lucro):</span>
+            <span id="proposal-liquido-preview" class="font-bold text-emerald-700">R$ 0,00</span>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1005,8 +1060,8 @@
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl"></div>
 
   <script>
-    // ================= DADOS DO BACKUP (30/12/2026) =================
-    const STORAGE_KEY = 'sst_gestao_state_v20261230';
+    // ================= DADOS DO BACKUP (30/12/2026 - 02:15) =================
+    const STORAGE_KEY = 'sst_gestao_state_v20261230_0215';
 
     const getBackupSeedData = () => ({
       clients: [
@@ -1443,7 +1498,16 @@
             </div>
             <div class="pt-3 border-t border-slate-100 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-base font-bold text-emerald-700">${formatCurrency(p.valor)}</span>
+                <div>
+                  <span class="text-base font-bold text-emerald-700">${formatCurrency(p.valor)}</span>
+                  ${((Number(p.imposto) || 0) > 0 || (Number(p.repasse) || 0) > 0)
+                    ? `<div class="text-[10.5px] text-slate-500">
+                        ${Number(p.imposto) > 0 ? `Imp: ${formatCurrency(p.imposto)} ` : ''}
+                        ${Number(p.repasse) > 0 ? `• Rep: ${formatCurrency(p.repasse)} ` : ''}
+                        • <strong class="text-emerald-700">Líq: ${formatCurrency((Number(p.valor) || 0) - (Number(p.imposto) || 0) - (Number(p.repasse) || 0))}</strong>
+                      </div>`
+                    : ''}
+                </div>
                 <div class="flex items-center gap-1">
                   ${p.fileData ? `<button onclick="downloadProposalFile('${p.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-emerald-700" title="Baixar arquivo: ${p.fileName || 'documento'}"><i data-lucide="paperclip" class="w-4 h-4"></i></button>` : ''}
                   ${p.linkUrl ? `<a href="${p.linkUrl}" target="_blank" class="p-1.5 rounded-lg hover:bg-slate-100 text-sst-dark" title="Abrir PDF/Link"><i data-lucide="external-link" class="w-4 h-4"></i></a>` : ''}
@@ -1474,6 +1538,10 @@
       document.getElementById('proposal-cliente').value = p?.clienteId || '';
       document.getElementById('proposal-lead').value = p?.leadNome || '';
       document.getElementById('proposal-valor').value = p?.valor || 0;
+      document.getElementById('proposal-imposto-pct').value = p?.impostoPct || 0;
+      document.getElementById('proposal-imposto').value = p?.imposto || 0;
+      document.getElementById('proposal-repasse').value = p?.repasse || 0;
+      document.getElementById('proposal-repasse-desc').value = p?.repasseDesc || '';
       document.getElementById('proposal-envio').value = p?.dataEnvio || new Date().toISOString().slice(0, 10);
       document.getElementById('proposal-validade').value = p?.validade || '';
       document.getElementById('proposal-status').value = p?.status || 'Enviada';
@@ -1482,7 +1550,28 @@
       document.getElementById('proposal-file').value = '';
       draftProposalFile = p?.fileData ? { name: p.fileName || 'documento', type: p.fileType || '', data: p.fileData } : null;
       updateProposalFileUI();
+      updateProposalNetPreview();
       openModal('modal-proposal');
+    };
+
+    window.updateProposalNetPreview = (source = '') => {
+      const val = Number(document.getElementById('proposal-valor').value) || 0;
+      const pctEl = document.getElementById('proposal-imposto-pct');
+      const impEl = document.getElementById('proposal-imposto');
+      if (source === 'pct') {
+        const pct = Number(pctEl.value) || 0;
+        impEl.value = (val * pct / 100).toFixed(2);
+      } else if (source === 'val') {
+        const imp = Number(impEl.value) || 0;
+        pctEl.value = val > 0 ? ((imp / val) * 100).toFixed(2) : 0;
+      } else if ((Number(pctEl.value) || 0) > 0) {
+        impEl.value = (val * (Number(pctEl.value) || 0) / 100).toFixed(2);
+      }
+      const imp = Number(impEl.value) || 0;
+      const rep = Number(document.getElementById('proposal-repasse').value) || 0;
+      const liq = val - imp - rep;
+      const el = document.getElementById('proposal-liquido-preview');
+      if (el) el.textContent = formatCurrency(liq);
     };
 
     const updateProposalFileUI = () => {
@@ -1540,6 +1629,10 @@
         clienteId: document.getElementById('proposal-cliente').value,
         leadNome: document.getElementById('proposal-lead').value.trim(),
         valor: Number(document.getElementById('proposal-valor').value) || 0,
+        impostoPct: Number(document.getElementById('proposal-imposto-pct').value) || 0,
+        imposto: Number(document.getElementById('proposal-imposto').value) || 0,
+        repasse: Number(document.getElementById('proposal-repasse').value) || 0,
+        repasseDesc: document.getElementById('proposal-repasse-desc').value.trim(),
         dataEnvio: document.getElementById('proposal-envio').value,
         validade: document.getElementById('proposal-validade').value,
         status: document.getElementById('proposal-status').value,
@@ -1585,6 +1678,11 @@
         id: 'b_' + Date.now(),
         titulo: `[A Receber] ${p.codigo} - ${p.titulo} (${clientLabel})`,
         valor: Number(p.valor) || 0,
+        valorRecebido: 0,
+        status: 'Pendente',
+        repasse: Number(p.repasse) || 0,
+        repasseDesc: p.repasseDesc || '',
+        imposto: Number(p.imposto) || 0,
         vencimento: p.validade || todayIso,
         tipo: 'Corporativo'
       });
@@ -1946,7 +2044,7 @@
       const q = (document.getElementById('filter-client-search')?.value || '').toLowerCase();
       const r = document.getElementById('filter-client-risco')?.value || '';
       const filtered = state.clients.filter(c => {
-        if (q && !(c.razaoSocial || '').toLowerCase().includes(q) && !(c.cnpj || '').includes(q) && !(c.responsavel || '').toLowerCase().includes(q)) return false;
+        if (q && !(c.razaoSocial || '').toLowerCase().includes(q) && !(c.nomeFantasia || '').toLowerCase().includes(q) && !(c.cnpj || '').includes(q) && !(c.responsavel || '').toLowerCase().includes(q)) return false;
         if (r && String(c.grauRisco) !== r) return false;
         return true;
       });
@@ -1962,6 +2060,7 @@
               </div>
             </div>
             <h4 class="text-sm font-bold text-slate-900">${c.razaoSocial}</h4>
+            ${c.nomeFantasia ? `<p class="text-xs font-medium text-sst-dark mt-0.5">${c.nomeFantasia}</p>` : ''}
             <p class="text-xs text-slate-500 mt-1">CNPJ: ${c.cnpj || '-'}</p>
             <p class="text-xs text-slate-500">Resp: ${c.responsavel || '-'}</p>
           </div>
@@ -1976,6 +2075,7 @@
       document.getElementById('client-cnpj').value = c?.cnpj || '';
       document.getElementById('client-risco').value = c?.grauRisco || 1;
       document.getElementById('client-razao').value = c?.razaoSocial || '';
+      document.getElementById('client-fantasia').value = c?.nomeFantasia || '';
       document.getElementById('client-resp').value = c?.responsavel || '';
       document.getElementById('client-tel').value = c?.telefone || '';
       document.getElementById('client-email').value = c?.email || '';
@@ -1990,6 +2090,7 @@
         cnpj: document.getElementById('client-cnpj').value.trim(),
         grauRisco: Number(document.getElementById('client-risco').value) || 1,
         razaoSocial: document.getElementById('client-razao').value.trim(),
+        nomeFantasia: document.getElementById('client-fantasia').value.trim(),
         responsavel: document.getElementById('client-resp').value.trim(),
         telefone: document.getElementById('client-tel').value.trim(),
         email: document.getElementById('client-email').value.trim(),
@@ -2000,6 +2101,49 @@
       saveLocal(); closeModal('modal-client'); renderAll(); showToast('Cliente salvo!');
     };
     window.deleteClient = (id) => { state.clients = state.clients.filter(x => x.id !== id); saveLocal(); renderAll(); showToast('Cliente removido.'); };
+
+    window.autoLookupCnpj = () => {
+      const cnpj = (document.getElementById('client-cnpj').value || '').replace(/\D/g, '');
+      const razao = (document.getElementById('client-razao').value || '').trim();
+      if (cnpj.length === 14 && !razao) lookupCnpj();
+    };
+
+    window.lookupCnpj = async () => {
+      const cnpj = (document.getElementById('client-cnpj').value || '').replace(/\D/g, '');
+      if (cnpj.length !== 14) {
+        showToast('Digite um CNPJ válido com 14 números.');
+        return;
+      }
+      const btn = document.getElementById('btn-buscar-cnpj');
+      if (btn) { btn.disabled = true; btn.innerHTML = 'Buscando...'; }
+      try {
+        const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`);
+        if (!res.ok) throw new Error('CNPJ não encontrado');
+        const data = await res.json();
+        document.getElementById('client-razao').value = data.razao_social || data.nome_fantasia || '';
+        document.getElementById('client-fantasia').value = data.nome_fantasia || '';
+        document.getElementById('client-email').value = data.email || '';
+        document.getElementById('client-tel').value = data.ddd_telefone_1 || data.ddd_telefone_2 || '';
+        const endParts = [
+          [data.descricao_tipo_de_logradouro, data.logradouro].filter(Boolean).join(' '),
+          data.numero ? `nº ${data.numero}` : '',
+          data.complemento || '',
+          data.bairro || '',
+          [data.municipio, data.uf].filter(Boolean).join(' - '),
+          data.cep ? `CEP ${data.cep}` : ''
+        ].filter(Boolean);
+        document.getElementById('client-end').value = endParts.join(', ');
+        showToast('Dados do CNPJ preenchidos com sucesso!');
+      } catch (err) {
+        showToast('Não foi possível consultar este CNPJ agora. Preencha manualmente.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="search" class="w-3.5 h-3.5"></i> Buscar';
+          lucide.createIcons();
+        }
+      }
+    };
 
     const renderTeam = () => {
       document.getElementById('team-grid').innerHTML = state.team.map(t => `
@@ -2075,16 +2219,24 @@
       document.getElementById('bill-valor').value = b?.valor ?? '';
       document.getElementById('bill-venc').value = b?.vencimento || new Date().toISOString().slice(0, 10);
       document.getElementById('bill-recebido').value = b?.valorRecebido ?? 0;
+      document.getElementById('bill-repasse').value = b?.repasse ?? 0;
+      document.getElementById('bill-imposto').value = b?.imposto ?? 0;
+      document.getElementById('bill-repasse-desc').value = b?.repasseDesc || '';
       const total = Number(b?.valor) || 0;
       const rec = Number(b?.valorRecebido) || 0;
       document.getElementById('bill-status').value = b?.status || (rec >= total && total > 0 ? 'Recebido' : (rec > 0 ? 'Parcial' : 'Pendente'));
       document.getElementById('bill-tipo').value = b?.tipo || 'Corporativo';
+      updateBillStatusPreview();
       openModal('modal-bill');
     };
 
     window.updateBillStatusPreview = () => {
       const total = Number(document.getElementById('bill-valor').value) || 0;
       const rec = Number(document.getElementById('bill-recebido').value) || 0;
+      const rep = Number(document.getElementById('bill-repasse')?.value) || 0;
+      const imp = Number(document.getElementById('bill-imposto')?.value) || 0;
+      const liqEl = document.getElementById('bill-liquido-preview');
+      if (liqEl) liqEl.textContent = formatCurrency(total - rep - imp);
       const st = document.getElementById('bill-status');
       if (!st) return;
       if (total > 0 && rec >= total) st.value = 'Recebido';
@@ -2113,6 +2265,9 @@
         valor: total,
         valorRecebido: rec,
         status,
+        repasse: Number(document.getElementById('bill-repasse')?.value) || 0,
+        imposto: Number(document.getElementById('bill-imposto')?.value) || 0,
+        repasseDesc: (document.getElementById('bill-repasse-desc')?.value || '').trim(),
         vencimento: document.getElementById('bill-venc').value,
         tipo: document.getElementById('bill-tipo').value
       };
@@ -2310,12 +2465,15 @@
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const total = Number(b.valor) || 0;
       const rec = Number(b.valorRecebido) || 0;
+      const rep = Number(b.repasse) || 0;
+      const imp = Number(b.imposto) || 0;
+      const liq = total - rep - imp;
       const rest = Math.max(0, total - rec);
       const pct = total > 0 ? Math.min(100, Math.round((rec / total) * 100)) : 0;
       const st = b.status || (rec >= total && total > 0 ? 'Recebido' : (rec > 0 ? 'Parcial' : 'Pendente'));
       const dueDate = b.vencimento ? new Date(b.vencimento + 'T00:00:00') : null;
       const isOverdue = st !== 'Recebido' && dueDate && dueDate < today;
-      return { total, rec, rest, pct, st, isOverdue };
+      return { total, rec, rep, imp, liq, rest, pct, st, isOverdue };
     };
 
     const getFilteredBills = () => {
@@ -2412,6 +2570,13 @@
                 </div>
                 <div class="text-xs text-slate-500">${b.tipo} • Vence: ${formatDateBR(b.vencimento)}</div>
                 ${rec > 0 ? `<div class="text-xs text-slate-600">Recebido: <strong class="text-emerald-700">${formatCurrency(rec)}</strong>${rest > 0 ? ` • Falta: <strong class="text-amber-700">${formatCurrency(rest)}</strong>` : ''}</div>` : ''}
+                ${((Number(b.repasse) || 0) > 0 || (Number(b.imposto) || 0) > 0)
+                  ? `<div class="text-[11px] text-slate-500">
+                      ${Number(b.repasse) > 0 ? `Repasse${b.repasseDesc ? ` (${b.repasseDesc})` : ''}: <strong class="text-slate-700">${formatCurrency(b.repasse)}</strong> ` : ''}
+                      ${Number(b.imposto) > 0 ? `• Imposto: <strong class="text-slate-700">${formatCurrency(b.imposto)}</strong> ` : ''}
+                      • Líquido: <strong class="text-emerald-700">${formatCurrency(total - (Number(b.repasse) || 0) - (Number(b.imposto) || 0))}</strong>
+                    </div>`
+                  : ''}
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="font-bold text-emerald-700 mr-1">${formatCurrency(total)}</span>
