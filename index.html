@@ -85,6 +85,9 @@
             <button onclick="switchTab('proposals')" data-tab="proposals" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Propostas
             </button>
+            <button onclick="switchTab('contracts')" data-tab="contracts" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+              <i data-lucide="file-signature" class="w-4 h-4"></i> Contratos Fixos
+            </button>
             <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
               <i data-lucide="columns-3" class="w-4 h-4"></i> Tarefas & Kanban
             </button>
@@ -124,7 +127,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <div class="leading-tight">
             <div class="font-semibold text-white">Salvo Automaticamente</div>
-            <div class="text-[10px] text-slate-300">Backup de 26/12/2026</div>
+            <div class="text-[10px] text-slate-300">Backup de 29/12/2026</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -223,6 +226,22 @@
         </div>
 
         <div id="proposals-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- CONTRACTS -->
+      <section id="tab-contracts" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Contratos Fixos</h2>
+            <p class="text-sm text-slate-500">Gerencie mensalidades recorrentes e lance no financeiro com um clique</p>
+          </div>
+          <button onclick="openContractModal()" class="px-4 py-2.5 rounded-xl bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> Novo Contrato
+          </button>
+        </div>
+
+        <div id="contracts-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="contracts-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
       <!-- TASKS & KANBAN -->
@@ -353,12 +372,44 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="text-2xl font-bold text-slate-900">Lembretes Financeiros</h2>
-            <p class="text-sm text-slate-500">Controle contas corporativas e pessoais com vencimentos</p>
+            <p class="text-sm text-slate-500">Dashboard financeiro com controle parcial (50%), total e filtros</p>
           </div>
-          <button onclick="openBillModal()" class="px-4 py-2.5 rounded-xl bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto">
-            <i data-lucide="plus" class="w-4 h-4"></i> Novo Lembrete
-          </button>
+          <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+            <button onclick="printFinanceReport()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Relatório PDF
+            </button>
+            <button onclick="openBillModal()" class="px-4 py-2.5 rounded-xl bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Novo Lembrete
+            </button>
+          </div>
         </div>
+
+        <!-- KPIs Financeiros -->
+        <div id="bills-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Barra de Progresso -->
+        <div id="bills-progress" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"></div>
+
+        <!-- Filtros -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="filter-bill-search" oninput="renderBills()" type="text" placeholder="Buscar descrição..." class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <select id="filter-bill-tipo" onchange="renderBills()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="">Todos os tipos</option>
+            <option value="Corporativo">Corporativo</option>
+            <option value="Pessoal">Pessoal</option>
+          </select>
+          <select id="filter-bill-status" onchange="renderBills()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="">Todos os status</option>
+            <option value="Pendente">Pendente</option>
+            <option value="Parcial">Parcial (50%)</option>
+            <option value="Recebido">Recebido / Pago</option>
+            <option value="Vencido">Vencidos</option>
+          </select>
+          <select id="filter-bill-month" onchange="renderBills()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="">Todos os meses</option>
+          </select>
+        </div>
+
         <div id="bills-list" class="space-y-3"></div>
       </section>
 
@@ -702,7 +753,7 @@
       <form onsubmit="saveInspection(event)" class="p-6 space-y-3">
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cliente *</label><select id="insp-cliente" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select></div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Setor *</label><input id="insp-setor" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Setor / Local *</label><input id="insp-setor" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">Data *</label><input id="insp-data" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
         </div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Não Conformidade *</label><textarea id="insp-nc" required rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea></div>
@@ -717,16 +768,37 @@
 
   <!-- ================= MODAL: LEMBRETE FINANCEIRO ================= -->
   <div id="modal-bill" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
       <div class="border-b border-slate-100 px-6 py-4 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Lembrete Financeiro</h3>
+        <h3 id="modal-bill-title" class="text-lg font-bold text-slate-900">Lembrete Financeiro</h3>
         <button onclick="closeModal('modal-bill')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="saveBill(event)" class="p-6 space-y-3">
-        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição *</label><input id="bill-titulo" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+        <input type="hidden" id="bill-id" />
+        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Descrição *</label><input id="bill-titulo" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Valor (R$) *</label><input id="bill-valor" type="number" step="0.01" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Valor Total (R$) *</label><input id="bill-valor" type="number" step="0.01" required oninput="updateBillStatusPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
           <div><label class="block text-xs font-semibold text-slate-600 mb-1">Vencimento *</label><input id="bill-venc" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Valor Recebido / Pago (R$)</label>
+            <input id="bill-recebido" type="number" step="0.01" min="0" value="0" oninput="updateBillStatusPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="bill-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Pendente">Pendente</option>
+              <option value="Parcial">Parcial</option>
+              <option value="Recebido">Recebido / Pago</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-semibold text-slate-500">Atalhos:</span>
+          <button type="button" onclick="setBillReceivedPct(0)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">0% (Pendente)</button>
+          <button type="button" onclick="setBillReceivedPct(0.5)" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-semibold text-amber-800">50% (Parcial)</button>
+          <button type="button" onclick="setBillReceivedPct(1)" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-xs font-semibold text-emerald-800">100% (Total)</button>
         </div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label><select id="bill-tipo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"><option value="Corporativo">Corporativo</option><option value="Pessoal">Pessoal</option></select></div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -835,12 +907,69 @@
     </div>
   </div>
 
+  <!-- ================= MODAL: CONTRATO FIXO ================= -->
+  <div id="modal-contract" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+        <h3 id="modal-contract-title" class="text-lg font-bold text-slate-900">Novo Contrato Fixo</h3>
+        <button onclick="closeModal('modal-contract')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveContract(event)" class="p-6 space-y-4">
+        <input type="hidden" id="contract-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Cliente (Empresa) *</label>
+          <select id="contract-cliente" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição / Escopo Mensal *</label>
+          <input id="contract-titulo" type="text" required placeholder="Ex: Assessoria SST Mensal" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Valor Mensal (R$) *</label>
+            <input id="contract-valor" type="number" step="0.01" required value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Dia Vencimento *</label>
+            <input id="contract-dia" type="number" min="1" max="31" required value="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="contract-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Ativo">Ativo</option>
+              <option value="Pausado">Pausado</option>
+              <option value="Encerrado">Encerrado</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Início</label>
+            <input id="contract-inicio" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Término (Opcional)</label>
+            <input id="contract-fim" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Observações</label>
+          <textarea id="contract-obs" rows="2" placeholder="Reajuste anual, forma de pagamento, etc." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-contract')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sst-dark hover:bg-sst-darker text-white text-sm font-semibold">Salvar Contrato</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl"></div>
 
   <script>
-    // ================= DADOS DO BACKUP (26/12/2026) =================
-    const STORAGE_KEY = 'sst_gestao_state_v20261226';
+    // ================= DADOS DO BACKUP (29/12/2026) =================
+    const STORAGE_KEY = 'sst_gestao_state_v20261229';
 
     const getBackupSeedData = () => ({
       clients: [
@@ -848,7 +977,8 @@
         { id: "Fo8aC0aZFQffuwin2Lx9", razaoSocial: "DOCE DO CEU CONFEITARIA LTDA", email: "paula.scofano07@gmail.com", telefone: "2299963496", responsavel: "Paula Scofando", grauRisco: 2, endereco: "AVENIDA BENTO PESSANHA, nº 800, QUIOSQ23, BAIRRO DA GLORIA, MACAE - RJ", cnpj: "65.670.490/0001-89" },
         { id: "c_metalurgica_silva", razaoSocial: "R L LAGUARDIA SERVICOS DE MANUTENCAO DE MAQUINAS E EQUIPAMENTOS LTDA", email: "rkequipamentos@outlook.com.br", telefone: "22999933379", responsavel: "Rodrigo de Lima Laguardia", grauRisco: 3, endereco: "RUA 47, nº 101, CASA 03, RES PRAIA ANCORA, RIO DAS OSTRAS - RJ", cnpj: "63.245.508/0001-70" },
         { id: "c_supermercado_bom_preco", razaoSocial: "DAUMEN TREINAMENTOS INDUSTRIAIS E CURSOS NORMATIVOS LTDA", email: "leonardo@daumen.com.br", telefone: "22992081822", responsavel: "Leonardo Freitas", grauRisco: 2, endereco: "RUA DOUTORA MARLENE BRASILEIRO MARTINS, nº 315, VALE ENCANTADO, MACAE - RJ", cnpj: "46.289.848/0001-83" },
-        { id: "mFbLLbCg4F7xDgTqugrl", razaoSocial: "A LOPES CARDOZO LANCHONETE BURGERS", email: "streetsoundtuning@hotmail.com", telefone: "22997358968", responsavel: "Amanda", grauRisco: 1, endereco: "COSTA DO SOL, MACAE - RJ", cnpj: "55.952.613/0001-10" }
+        { id: "mFbLLbCg4F7xDgTqugrl", razaoSocial: "A LOPES CARDOZO LANCHONETE BURGERS", email: "streetsoundtuning@hotmail.com", telefone: "22997358968", responsavel: "Amanda", grauRisco: 1, endereco: "COSTA DO SOL, MACAE - RJ", cnpj: "55.952.613/0001-10" },
+        { id: "c_1798581822443", cnpj: "26.080.080/0001-26", grauRisco: 4, razaoSocial: "Engemont Usinagem e Serviços Industriais LTDA", responsavel: "Juliane", telefone: "22991017643", email: "juliane.andrade@engemontsrv.com", endereco: "Rod. Amaral Peixoto, S/N, Lote Imperial (Lotes 69, 71 e 105), Mar do Norte, Rio das Ostras – RJ, CEP 28.898-000" }
       ],
       team: [
         { id: "e_joao_pereira", nome: "CARLOS EDUARDO TELES DOS SANTOS", registro: "MTE 0045021", cargo: "Técnico de Segurança", email: "carlos@dialos.com.br" }
@@ -856,7 +986,7 @@
       projects: [
         { id: "jO5HaVEkZitxpK7FaVax", codigo: "PRJ-002", nome: "ISO 9001", clienteId: "3Ge5bSkCkEkuibwIIy52", responsavelId: "e_joao_pereira", dataInicio: "2026-12-25", prazo: "2027-01-24", status: "Em Andamento", descricao: "" },
         { id: "jlzRSIwzNFU6nIABDUlH", codigo: "PRJ-003", nome: "Refeitório Daumen", clienteId: "c_supermercado_bom_preco", responsavelId: "e_joao_pereira", dataInicio: "2026-12-25", prazo: "2027-01-24", status: "Em Andamento", descricao: "" },
-        { id: "p_prj001", codigo: "PRJ-001", nome: "Renovação PGR/PCMSO 2027", clienteId: "c_metalurgica_silva", responsavelId: "e_joao_pereira", dataInicio: "2026-12-13", prazo: "2027-01-12", status: "Em Andamento", descricao: "Revisão anual completa do inventário de riscos e exames ocupacionais." }
+        { id: "p_1798585838224", codigo: "PRJ-004", nome: "PGR e PCMSO", clienteId: "c_metalurgica_silva", responsavelId: "e_joao_pereira", dataInicio: "2026-12-29", prazo: "2026-12-29", status: "Em Andamento", descricao: "Originado da proposta PROP-002 (R$ 800,00). Aprovada pelo whatsapp" }
       ],
       tasks: [
         {
@@ -869,7 +999,7 @@
           ]
         },
         {
-          id: "Vfk1fnWNvH61Ueq6z72u", titulo: "Elaboração e envio do PGR/PCMSO", clienteId: "c_metalurgica_silva", projetoId: "p_prj001", responsavelId: "e_joao_pereira",
+          id: "Vfk1fnWNvH61Ueq6z72u", titulo: "Elaboração e envio do PGR/PCMSO", clienteId: "c_metalurgica_silva", projetoId: "p_1798585838224", responsavelId: "e_joao_pereira",
           tipo: "PGR", prioridade: "Média", status: "Em Andamento", dataInicio: "2026-12-25", prazo: "2027-01-08", observacoes: "Pagar R$ 350,00 a EJL pelo PGR", valor: 800,
           anexos: [{ id: "lk_1798221937267_05rb", isLink: true, url: "https://drive.google.com/file/d/1P9txfO1ScPNC25i_w5hvVKYwGktRMafx/view?usp=drive_link", name: "PGR - RL EQUIPAMENTOS" }],
           subtarefas: [
@@ -894,8 +1024,52 @@
         }
       ],
       inspections: [],
-      bills: [],
-      proposals: [],
+      bills: [
+        {
+          id: "b_1798585838224",
+          titulo: "[A Receber] PROP-002 - PGR e PCMSO (R L LAGUARDIA SERVICOS DE MANUTENCAO DE MAQUINAS E EQUIPAMENTOS LTDA)",
+          valor: 800,
+          vencimento: "2026-12-29",
+          tipo: "Corporativo"
+        }
+      ],
+      proposals: [
+        {
+          id: "prop_1798585642305",
+          codigo: "PROP-001",
+          titulo: "Avaliação de Riscos Psicossociais",
+          clienteId: "c_1798581822443",
+          leadNome: "",
+          valor: 3440,
+          dataEnvio: "2026-12-29",
+          validade: "",
+          status: "Enviada",
+          linkUrl: "",
+          fileName: "PROPOSTA_RISCOS_PSICOSSOCIAIS_ENGEMONT.pdf",
+          fileType: "application/pdf",
+          fileData: "",
+          observacoes: "",
+          convertedProjectId: null
+        },
+        {
+          id: "prop_1798585830288",
+          codigo: "PROP-002",
+          titulo: "PGR e PCMSO",
+          clienteId: "c_metalurgica_silva",
+          leadNome: "",
+          valor: 800,
+          dataEnvio: "2026-12-29",
+          validade: "",
+          status: "Aprovada",
+          linkUrl: "",
+          fileName: "",
+          fileType: "",
+          fileData: "",
+          observacoes: "Aprovada pelo whatsapp",
+          convertedProjectId: "p_1798585838224"
+        }
+      ],
+      contracts: [],
       personalTasks: [{ id: "pt1", titulo: "Revisar planejamento da semana", prazo: "2026-12-25", categoria: "Profissional", done: false }],
       personalNotes: [{ id: "pn1", titulo: "Ideias para a consultoria", categoria: "Ideias", texto: "Estruturar checklist padrão de NR-12 e enviar pesquisa de satisfação aos clientes.", updatedAt: "23/12/2026" }]
     });
@@ -993,6 +1167,8 @@
       document.getElementById('insp-cliente').innerHTML = clientOpts;
       const propCli = document.getElementById('proposal-cliente');
       if (propCli) propCli.innerHTML = `<option value="">-- Selecione ou informe Lead --</option>` + clientOpts;
+      const conCli = document.getElementById('contract-cliente');
+      if (conCli) conCli.innerHTML = clientOpts;
       document.getElementById('task-responsavel').innerHTML = teamOpts;
       document.getElementById('project-responsavel').innerHTML = teamOpts;
       document.getElementById('task-projeto').innerHTML = `<option value="">Nenhum</option>` + projOpts;
@@ -1374,6 +1550,120 @@
       saveLocal(); renderAll(); switchTab('projects'); showToast(`Proposta ${p.codigo} convertida em Projeto e lançada no Financeiro!`);
     };
 
+    // ================= CONTRATOS FIXOS =================
+    window.renderContracts = () => {
+      const list = state.contracts || [];
+      const ativos = list.filter(c => c.status === 'Ativo');
+      const mensalTotal = ativos.reduce((s, c) => s + (Number(c.valor) || 0), 0);
+
+      document.getElementById('contracts-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="repeat" class="w-5 h-5"></i></div>
+          <div><div class="text-xs text-slate-500 font-medium">Receita Fixa Mensal</div><div class="text-xl font-bold text-emerald-700">${formatCurrency(mensalTotal)}</div></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-sst-dark flex items-center justify-center"><i data-lucide="file-signature" class="w-5 h-5"></i></div>
+          <div><div class="text-xs text-slate-500 font-medium">Contratos Ativos</div><div class="text-xl font-bold text-slate-900">${ativos.length}</div></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+          <div><div class="text-xs text-slate-500 font-medium">Projeção Anual (12x)</div><div class="text-xl font-bold text-slate-900">${formatCurrency(mensalTotal * 12)}</div></div>
+        </div>
+      `;
+
+      document.getElementById('contracts-list').innerHTML = list.map(c => {
+        const stClass = c.status === 'Ativo'
+          ? 'bg-emerald-100 text-emerald-700'
+          : (c.status === 'Pausado' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600');
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">Vence dia ${c.diaVencimento}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stClass}">${c.status}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900">${c.titulo}</h3>
+              <p class="text-xs text-slate-500 truncate">${getClientName(c.clienteId)}</p>
+              ${c.dataInicio || c.dataFim ? `<div class="text-[11px] text-slate-500">${c.dataInicio ? `Início: ${formatDateBR(c.dataInicio)}` : ''}${c.dataFim ? ` • Fim: ${formatDateBR(c.dataFim)}` : ''}</div>` : ''}
+              ${c.observacoes ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2 line-clamp-2">${c.observacoes}</p>` : ''}
+            </div>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-base font-bold text-emerald-700">${formatCurrency(c.valor)}/mês</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="openContractModal('${c.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" title="Editar"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button onclick="deleteContract('${c.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+              ${c.status === 'Ativo' ? `<button onclick="launchContractBill('${c.id}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"><i data-lucide="wallet" class="w-4 h-4"></i> Lançar no Financeiro (Mês)</button>` : ''}
+            </div>
+          </div>`;
+      }).join('') || `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Nenhum contrato fixo cadastrado. Clique em "Novo Contrato" para começar.</div>`;
+      lucide.createIcons();
+    };
+
+    window.openContractModal = (id = null) => {
+      populateSelects();
+      const c = id ? (state.contracts || []).find(x => x.id === id) : null;
+      document.getElementById('modal-contract-title').textContent = c ? 'Editar Contrato Fixo' : 'Novo Contrato Fixo';
+      document.getElementById('contract-id').value = c?.id || '';
+      document.getElementById('contract-cliente').value = c?.clienteId || state.clients[0]?.id || '';
+      document.getElementById('contract-titulo').value = c?.titulo || '';
+      document.getElementById('contract-valor').value = c?.valor || 0;
+      document.getElementById('contract-dia').value = c?.diaVencimento || 10;
+      document.getElementById('contract-status').value = c?.status || 'Ativo';
+      document.getElementById('contract-inicio').value = c?.dataInicio || '';
+      document.getElementById('contract-fim').value = c?.dataFim || '';
+      document.getElementById('contract-obs').value = c?.observacoes || '';
+      openModal('modal-contract');
+    };
+
+    window.saveContract = (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.contracts)) state.contracts = [];
+      const id = document.getElementById('contract-id').value;
+      const obj = {
+        id: id || 'ct_' + Date.now(),
+        clienteId: document.getElementById('contract-cliente').value,
+        titulo: document.getElementById('contract-titulo').value.trim(),
+        valor: Number(document.getElementById('contract-valor').value) || 0,
+        diaVencimento: Number(document.getElementById('contract-dia').value) || 10,
+        status: document.getElementById('contract-status').value,
+        dataInicio: document.getElementById('contract-inicio').value,
+        dataFim: document.getElementById('contract-fim').value,
+        observacoes: document.getElementById('contract-obs').value.trim()
+      };
+      if (id) state.contracts = state.contracts.map(x => x.id === id ? obj : x);
+      else state.contracts.push(obj);
+      saveLocal(); closeModal('modal-contract'); renderAll(); showToast('Contrato fixo salvo!');
+    };
+
+    window.deleteContract = (id) => {
+      state.contracts = (state.contracts || []).filter(x => x.id !== id);
+      saveLocal(); renderAll(); showToast('Contrato removido.');
+    };
+
+    window.launchContractBill = (id) => {
+      const c = (state.contracts || []).find(x => x.id === id);
+      if (!c) return;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(Math.min(28, Number(c.diaVencimento) || 10)).padStart(2, '0');
+      const venc = `${y}-${m}-${d}`;
+      if (!Array.isArray(state.bills)) state.bills = [];
+      state.bills.push({
+        id: 'b_' + Date.now(),
+        titulo: `[Contrato ${m}/${y}] ${c.titulo} (${getClientName(c.clienteId)})`,
+        valor: Number(c.valor) || 0,
+        valorRecebido: 0,
+        status: 'Pendente',
+        vencimento: venc,
+        tipo: 'Corporativo'
+      });
+      saveLocal(); renderAll(); showToast(`Mensalidade lançada no Financeiro (${m}/${y})!`);
+    };
+
     // ================= TAREFAS =================
     window.setTaskView = (v) => {
       taskView = v;
@@ -1695,95 +1985,325 @@
       saveLocal(); closeModal('modal-inspection'); renderAll(); showToast('Inspeção salva!');
     };
 
-    const renderBills = () => {
-      document.getElementById('bills-list').innerHTML = state.bills.length === 0
-        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Nenhum lembrete financeiro cadastrado.</div>`
-        : state.bills.map(b => `
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
-              <div><div class="text-sm font-bold">${b.titulo}</div><div class="text-xs text-slate-500">${b.tipo} • Vence: ${formatDateBR(b.vencimento)}</div></div>
-              <div class="flex items-center gap-3"><span class="font-bold text-emerald-700">${formatCurrency(b.valor)}</span><button onclick="state.bills = state.bills.filter(x=>x.id!=='${b.id}'); saveLocal(); renderAll();" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
-            </div>`).join('');
-    };
-    window.openBillModal = () => openModal('modal-bill');
-    window.saveBill = (e) => {
-      e.preventDefault();
-      state.bills.push({ id: 'b_' + Date.now(), titulo: document.getElementById('bill-titulo').value, valor: Number(document.getElementById('bill-valor').value) || 0, vencimento: document.getElementById('bill-venc').value, tipo: document.getElementById('bill-tipo').value });
-      saveLocal(); closeModal('modal-bill'); renderAll(); showToast('Lembrete salvo!');
+    const reportStyles = `
+      <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; color: #1e293b; margin: 0; padding: 24px; background: #fff; }
+        .header { background: #1E3A5F; color: #fff; padding: 18px 22px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+        .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
+        .kpi-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+        .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: #0f172a; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th { background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 8px 10px; text-align: left; border-bottom: 1px solid #cbd5e1; }
+        td { padding: 8px 10px; font-size: 12px; border-bottom: 1px solid #e2e8f0; }
+        .total { margin-top: 16px; text-align: right; font-size: 15px; font-weight: 800; color: #047857; }
+        .btn-print { background: #1E3A5F; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; }
+        @media print { .no-print { display: none !important; } body { padding: 0; } }
+      </style>
+    `;
+
+    window.openBillModal = (id = null) => {
+      const b = id ? (state.bills || []).find(x => x.id === id) : null;
+      document.getElementById('modal-bill-title').textContent = b ? 'Editar Lembrete Financeiro' : 'Novo Lembrete Financeiro';
+      document.getElementById('bill-id').value = b?.id || '';
+      document.getElementById('bill-titulo').value = b?.titulo || '';
+      document.getElementById('bill-valor').value = b?.valor ?? '';
+      document.getElementById('bill-venc').value = b?.vencimento || new Date().toISOString().slice(0, 10);
+      document.getElementById('bill-recebido').value = b?.valorRecebido ?? 0;
+      const total = Number(b?.valor) || 0;
+      const rec = Number(b?.valorRecebido) || 0;
+      document.getElementById('bill-status').value = b?.status || (rec >= total && total > 0 ? 'Recebido' : (rec > 0 ? 'Parcial' : 'Pendente'));
+      document.getElementById('bill-tipo').value = b?.tipo || 'Corporativo';
+      openModal('modal-bill');
     };
 
-    const renderPersonal = () => {
-      document.getElementById('personal-tasks-list').innerHTML = (state.personalTasks || []).map(p => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200">
-          <label class="flex items-center gap-2 text-sm cursor-pointer ${p.done ? 'line-through text-slate-400' : 'text-slate-800'}">
-            <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePersonalTask('${p.id}')" class="rounded" />
-            <span>${p.titulo}</span>
-          </label>
-          <button onclick="state.personalTasks = state.personalTasks.filter(x=>x.id!=='${p.id}'); saveLocal(); renderPersonal();" class="text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        </div>`).join('');
-      document.getElementById('personal-notes-list').innerHTML = (state.personalNotes || []).map(n => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
-          <div class="flex justify-between items-start"><div class="text-sm font-bold">${n.titulo}</div><button onclick="state.personalNotes = state.personalNotes.filter(x=>x.id!=='${n.id}'); saveLocal(); renderPersonal();" class="text-rose-500"><i data-lucide="x" class="w-4 h-4"></i></button></div>
-          <p class="text-xs text-slate-600 mt-1">${n.texto}</p>
-        </div>`).join('');
+    window.updateBillStatusPreview = () => {
+      const total = Number(document.getElementById('bill-valor').value) || 0;
+      const rec = Number(document.getElementById('bill-recebido').value) || 0;
+      const st = document.getElementById('bill-status');
+      if (!st) return;
+      if (total > 0 && rec >= total) st.value = 'Recebido';
+      else if (rec > 0) st.value = 'Parcial';
+      else st.value = 'Pendente';
+    };
+
+    window.setBillReceivedPct = (pct) => {
+      const total = Number(document.getElementById('bill-valor').value) || 0;
+      document.getElementById('bill-recebido').value = (total * pct).toFixed(2);
+      updateBillStatusPreview();
+    };
+
+    window.saveBill = (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.bills)) state.bills = [];
+      const id = document.getElementById('bill-id').value;
+      const total = Number(document.getElementById('bill-valor').value) || 0;
+      let rec = Number(document.getElementById('bill-recebido').value) || 0;
+      let status = document.getElementById('bill-status').value;
+      if (status === 'Recebido' && rec < total) rec = total;
+      if (status === 'Pendente' && rec >= total && total > 0) status = 'Recebido';
+      const obj = {
+        id: id || 'b_' + Date.now(),
+        titulo: document.getElementById('bill-titulo').value.trim(),
+        valor: total,
+        valorRecebido: rec,
+        status,
+        vencimento: document.getElementById('bill-venc').value,
+        tipo: document.getElementById('bill-tipo').value
+      };
+      if (id) state.bills = state.bills.map(x => x.id === id ? obj : x);
+      else state.bills.push(obj);
+      saveLocal(); closeModal('modal-bill'); renderAll(); showToast('Lembrete financeiro salvo!');
+    };
+
+    window.renderPersonal = () => {
+      const ptList = document.getElementById('personal-tasks-list');
+      if (ptList) {
+        ptList.innerHTML = (state.personalTasks || []).length === 0
+          ? `<p class="text-xs text-slate-400">Nenhuma tarefa pessoal cadastrada.</p>`
+          : state.personalTasks.map(p => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 transition">
+                <label class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+                  <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePersonalTask('${p.id}')" class="rounded" />
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium ${p.done ? 'line-through text-slate-400' : 'text-slate-800'} truncate">${p.titulo}</div>
+                    <div class="text-[11px] text-slate-500">${p.categoria || 'Pessoal'}${p.prazo ? ` • ${formatDateBR(p.prazo)}` : ''}</div>
+                  </div>
+                </label>
+                <button onclick="state.personalTasks = state.personalTasks.filter(x=>x.id!=='${p.id}'); saveLocal(); renderPersonal();" class="p-1 text-rose-500 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>`).join('');
+      }
+      const pnList = document.getElementById('personal-notes-list');
+      if (pnList) {
+        pnList.innerHTML = (state.personalNotes || []).length === 0
+          ? `<p class="text-xs text-slate-400">Nenhuma anotação cadastrada.</p>`
+          : state.personalNotes.map(n => `
+              <div class="rounded-xl border border-slate-200 p-3 space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">${n.titulo}</div>
+                    <div class="text-[10px] text-slate-500">${n.categoria || 'Nota'}${n.updatedAt ? ` • ${n.updatedAt}` : ''}</div>
+                  </div>
+                  <button onclick="state.personalNotes = state.personalNotes.filter(x=>x.id!=='${n.id}'); saveLocal(); renderPersonal();" class="p-1 text-rose-500 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+                <p class="text-xs text-slate-600 whitespace-pre-line">${n.texto}</p>
+              </div>`).join('');
+      }
       lucide.createIcons();
     };
+
     window.addPersonalTask = (e) => {
       e.preventDefault();
-      state.personalTasks.push({ id: 'pt_' + Date.now(), titulo: document.getElementById('pt-title').value.trim(), categoria: document.getElementById('pt-cat').value, prazo: document.getElementById('pt-date').value, done: false });
+      if (!Array.isArray(state.personalTasks)) state.personalTasks = [];
+      const titulo = document.getElementById('pt-title').value.trim();
+      if (!titulo) return;
+      state.personalTasks.push({
+        id: 'pt_' + Date.now(),
+        titulo,
+        categoria: document.getElementById('pt-cat').value,
+        prazo: document.getElementById('pt-date').value,
+        done: false
+      });
       document.getElementById('pt-title').value = '';
+      document.getElementById('pt-date').value = '';
       saveLocal(); renderPersonal(); showToast('Tarefa pessoal adicionada!');
     };
+
     window.togglePersonalTask = (id) => {
-      const p = state.personalTasks.find(x => x.id === id);
-      if (p) p.done = !p.done;
+      state.personalTasks = (state.personalTasks || []).map(p => p.id === id ? { ...p, done: !p.done } : p);
       saveLocal(); renderPersonal();
     };
-    window.openNoteModal = () => openModal('modal-note');
+
+    window.openNoteModal = () => {
+      document.getElementById('note-titulo').value = '';
+      document.getElementById('note-cat').value = 'Ideias';
+      document.getElementById('note-texto').value = '';
+      openModal('modal-note');
+    };
+
     window.saveNote = (e) => {
       e.preventDefault();
-      state.personalNotes.push({ id: 'pn_' + Date.now(), titulo: document.getElementById('note-titulo').value.trim(), categoria: document.getElementById('note-cat').value.trim(), texto: document.getElementById('note-texto').value.trim(), updatedAt: new Date().toLocaleDateString('pt-BR') });
+      if (!Array.isArray(state.personalNotes)) state.personalNotes = [];
+      state.personalNotes.push({
+        id: 'pn_' + Date.now(),
+        titulo: document.getElementById('note-titulo').value.trim(),
+        categoria: document.getElementById('note-cat').value.trim() || 'Ideias',
+        texto: document.getElementById('note-texto').value.trim(),
+        updatedAt: new Date().toLocaleDateString('pt-BR')
+      });
       saveLocal(); closeModal('modal-note'); renderPersonal(); showToast('Anotação salva!');
     };
 
-    // ================= RELATÓRIOS EXECUTIVOS (PDF) =================
-    const reportStyles = `
-      <style>
-        body { font-family: Arial, sans-serif; color: #1e293b; margin: 0; padding: 24px; background: #fff; }
-        .btn-print { background: #1E3A5F; color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-        .header { background: #1E3A5F; color: #fff; padding: 20px 24px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
-        .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
-        .kpi { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; }
-        .kpi-label { font-size: 11px; color: #64748b; text-transform: uppercase; }
-        .kpi-val { font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 4px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { border: 1px solid #e2e8f0; padding: 8px 10px; font-size: 12px; text-align: left; }
-        th { background: #f1f5f9; }
-        .total { text-align: right; font-size: 16px; font-weight: 700; color: #047857; margin-top: 14px; }
-        @media print { .no-print { display: none !important; } body { padding: 0; } }
-      </style>`;
+    window.printTaskReport = (taskId) => {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const subs = t.subtarefas || [];
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><title>Tarefa - ${t.titulo}</title>${reportStyles}</head><body>
+        <div class="no-print" style="margin-bottom:14px"><button class="btn-print" onclick="window.print()">Imprimir / Salvar PDF</button></div>
+        <div class="header"><div><div style="font-size:18px;font-weight:700">${t.titulo}</div><div style="font-size:12px;opacity:.85">${getClientName(t.clienteId)} • ${getProjectName(t.projetoId)}</div></div><div style="font-size:12px">${new Date().toLocaleDateString('pt-BR')}</div></div>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Tipo</div><div class="kpi-val" style="font-size:14px">${t.tipo}</div></div>
+          <div class="kpi"><div class="kpi-label">Status</div><div class="kpi-val" style="font-size:14px">${t.status}</div></div>
+          <div class="kpi"><div class="kpi-label">Prazo</div><div class="kpi-val" style="font-size:14px">${formatDateBR(t.prazo)}</div></div>
+          <div class="kpi"><div class="kpi-label">Valor</div><div class="kpi-val">${formatCurrency(t.valor)}</div></div>
+        </div>
+        ${t.observacoes ? `<p style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px"><strong>Observações:</strong> ${t.observacoes}</p>` : ''}
+        <h3 style="font-size:13px;color:#1E3A5F;margin-top:16px">Checklist / Subtarefas</h3>
+        <table><thead><tr><th>Item</th><th>Status</th><th style="text-align:right">Valor</th></tr></thead>
+          <tbody>${subs.map(s => `<tr><td>${s.titulo}</td><td>${s.done ? 'Concluído' : 'Pendente'}</td><td style="text-align:right">${formatCurrency(s.valor)}</td></tr>`).join('') || '<tr><td colspan="3">Nenhuma subtarefa cadastrada.</td></tr>'}</tbody>
+        </table>
+        <div class="total">Total da Tarefa: ${formatCurrency(t.valor)}</div>
+      </body></html>`);
+      w.document.close();
+    };
 
     window.printCurrentTaskReport = () => {
       const id = document.getElementById('task-id').value;
       if (id) printTaskReport(id);
     };
 
-    window.printTaskReport = (id) => {
-      const t = state.tasks.find(x => x.id === id);
-      if (!t) return;
+    const getBillComputed = (b) => {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const total = Number(b.valor) || 0;
+      const rec = Number(b.valorRecebido) || 0;
+      const rest = Math.max(0, total - rec);
+      const pct = total > 0 ? Math.min(100, Math.round((rec / total) * 100)) : 0;
+      const st = b.status || (rec >= total && total > 0 ? 'Recebido' : (rec > 0 ? 'Parcial' : 'Pendente'));
+      const dueDate = b.vencimento ? new Date(b.vencimento + 'T00:00:00') : null;
+      const isOverdue = st !== 'Recebido' && dueDate && dueDate < today;
+      return { total, rec, rest, pct, st, isOverdue };
+    };
+
+    const getFilteredBills = () => {
+      const q = (document.getElementById('filter-bill-search')?.value || '').toLowerCase().trim();
+      const tipo = document.getElementById('filter-bill-tipo')?.value || '';
+      const status = document.getElementById('filter-bill-status')?.value || '';
+      const month = document.getElementById('filter-bill-month')?.value || '';
+      return (state.bills || []).filter(b => {
+        const info = getBillComputed(b);
+        if (q && !(b.titulo || '').toLowerCase().includes(q)) return false;
+        if (tipo && b.tipo !== tipo) return false;
+        if (status === 'Vencido' && !info.isOverdue) return false;
+        if (status && status !== 'Vencido' && info.st !== status) return false;
+        if (month && !(b.vencimento || '').startsWith(month)) return false;
+        return true;
+      });
+    };
+
+    const populateBillMonths = () => {
+      const sel = document.getElementById('filter-bill-month');
+      if (!sel) return;
+      const current = sel.value;
+      const months = [...new Set((state.bills || []).map(b => (b.vencimento || '').slice(0, 7)).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="">Todos os meses</option>` + months.map(m => {
+        const [y, mm] = m.split('-');
+        return `<option value="${m}">${mm}/${y}</option>`;
+      }).join('');
+      if (months.includes(current)) sel.value = current;
+    };
+
+    window.renderBills = () => {
+      populateBillMonths();
+      const filtered = getFilteredBills();
+
+      let sumTotal = 0, sumRec = 0, sumRest = 0, overdueCount = 0, overdueVal = 0;
+      filtered.forEach(b => {
+        const info = getBillComputed(b);
+        sumTotal += info.total;
+        sumRec += info.rec;
+        sumRest += info.rest;
+        if (info.isOverdue) { overdueCount++; overdueVal += info.rest; }
+      });
+      const recPct = sumTotal > 0 ? Math.min(100, Math.round((sumRec / sumTotal) * 100)) : 0;
+
+      const kpisEl = document.getElementById('bills-kpis');
+      if (kpisEl) {
+        kpisEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-sst-dark flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+            <div><div class="text-xs text-slate-500 font-medium">Total Geral</div><div class="text-lg font-bold text-slate-900">${formatCurrency(sumTotal)}</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+            <div><div class="text-xs text-slate-500 font-medium">Já Recebido / Pago</div><div class="text-lg font-bold text-emerald-700">${formatCurrency(sumRec)}</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
+            <div><div class="text-xs text-slate-500 font-medium">A Receber / Falta</div><div class="text-lg font-bold text-amber-700">${formatCurrency(sumRest)}</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+            <div><div class="text-xs text-slate-500 font-medium">Vencidos (${overdueCount})</div><div class="text-lg font-bold text-rose-600">${formatCurrency(overdueVal)}</div></div>
+          </div>
+        `;
+      }
+
+      const progEl = document.getElementById('bills-progress');
+      if (progEl) {
+        progEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold mb-2">
+            <span class="text-slate-700">Progresso de Recebimento (${filtered.length} lançamento(s))</span>
+            <span class="text-emerald-700">${recPct}% recebido — ${formatCurrency(sumRec)} de ${formatCurrency(sumTotal)}</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${recPct}%"></div>
+          </div>
+        `;
+      }
+
+      document.getElementById('bills-list').innerHTML = filtered.length === 0
+        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Nenhum lembrete financeiro encontrado com os filtros atuais.</div>`
+        : filtered.map(b => {
+            const { total, rec, rest, pct, st, isOverdue } = getBillComputed(b);
+            const stClass = st === 'Recebido'
+              ? 'bg-emerald-100 text-emerald-700'
+              : (st === 'Parcial' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700');
+            return `
+            <div class="bg-white rounded-2xl border ${isOverdue ? 'border-rose-200' : 'border-slate-200'} p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="text-sm font-bold text-slate-900">${b.titulo}</div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stClass}">${st}${st === 'Parcial' ? ` (${pct}%)` : ''}</span>
+                  ${isOverdue ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Vencido</span>` : ''}
+                </div>
+                <div class="text-xs text-slate-500">${b.tipo} • Vence: ${formatDateBR(b.vencimento)}</div>
+                ${rec > 0 ? `<div class="text-xs text-slate-600">Recebido: <strong class="text-emerald-700">${formatCurrency(rec)}</strong>${rest > 0 ? ` • Falta: <strong class="text-amber-700">${formatCurrency(rest)}</strong>` : ''}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-bold text-emerald-700 mr-1">${formatCurrency(total)}</span>
+                <button onclick="openBillModal('${b.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" title="Editar"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="state.bills = state.bills.filter(x=>x.id!=='${b.id}'); saveLocal(); renderAll();" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>`;
+          }).join('');
+      lucide.createIcons();
+    };
+
+    window.printFinanceReport = () => {
+      const filtered = getFilteredBills();
+      let sumTotal = 0, sumRec = 0, sumRest = 0;
+      filtered.forEach(b => {
+        const info = getBillComputed(b);
+        sumTotal += info.total; sumRec += info.rec; sumRest += info.rest;
+      });
       const w = window.open('', '_blank');
-      const rows = (t.subtarefas || []).map(s => `<tr><td>${s.done ? '☑' : '☐'} ${s.titulo}</td><td style="text-align:right">${formatCurrency(s.valor)}</td></tr>`).join('');
-      w.document.write(`<html><head><title>Relatório - ${t.titulo}</title>${reportStyles}</head><body>
+      w.document.write(`<html><head><title>Relatório Financeiro</title>${reportStyles}</head><body>
         <div class="no-print" style="margin-bottom:14px"><button class="btn-print" onclick="window.print()">Imprimir / Salvar PDF</button></div>
-        <div class="header"><div><div style="font-size:18px;font-weight:700">${t.titulo}</div><div style="font-size:12px;opacity:.85">${getClientName(t.clienteId)}</div></div><div style="font-size:12px">Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>
+        <div class="header"><div><div style="font-size:18px;font-weight:700">Relatório Financeiro</div><div style="font-size:12px;opacity:.85">${filtered.length} lançamento(s) listado(s)</div></div><div style="font-size:12px">Emitido em ${new Date().toLocaleDateString('pt-BR')}</div></div>
         <div class="kpis">
-          <div class="kpi"><div class="kpi-label">Projeto</div><div class="kpi-val" style="font-size:13px">${getProjectName(t.projetoId)}</div></div>
-          <div class="kpi"><div class="kpi-label">Categoria</div><div class="kpi-val" style="font-size:14px">${t.tipo}</div></div>
-          <div class="kpi"><div class="kpi-label">Prazo</div><div class="kpi-val" style="font-size:14px">${formatDateBR(t.prazo)}</div></div>
-          <div class="kpi"><div class="kpi-label">Investimento</div><div class="kpi-val">${formatCurrency(t.valor)}</div></div>
+          <div class="kpi"><div class="kpi-label">Total Geral</div><div class="kpi-val">${formatCurrency(sumTotal)}</div></div>
+          <div class="kpi"><div class="kpi-label">Recebido / Pago</div><div class="kpi-val" style="color:#047857">${formatCurrency(sumRec)}</div></div>
+          <div class="kpi"><div class="kpi-label">A Receber / Falta</div><div class="kpi-val" style="color:#b45309">${formatCurrency(sumRest)}</div></div>
+          <div class="kpi"><div class="kpi-label">% Recebido</div><div class="kpi-val">${sumTotal > 0 ? Math.round((sumRec / sumTotal) * 100) : 0}%</div></div>
         </div>
-        ${t.observacoes ? `<p style="font-size:12px"><strong>Observações:</strong> ${t.observacoes}</p>` : ''}
-        <table><thead><tr><th>Subtarefa / Item</th><th style="text-align:right">Valor</th></tr></thead><tbody>${rows || '<tr><td colspan="2">Sem subtarefas cadastradas.</td></tr>'}</tbody></table>
-        <div class="total">Total: ${formatCurrency(t.valor)}</div>
+        <table><thead><tr><th>Descrição</th><th>Tipo</th><th>Vencimento</th><th>Status</th><th style="text-align:right">Recebido</th><th style="text-align:right">Total</th></tr></thead>
+        <tbody>${filtered.map(b => {
+          const info = getBillComputed(b);
+          return `<tr><td>${b.titulo}</td><td>${b.tipo}</td><td>${formatDateBR(b.vencimento)}</td><td>${info.st}${info.isOverdue ? ' (Vencido)' : ''}</td><td style="text-align:right">${formatCurrency(info.rec)}</td><td style="text-align:right">${formatCurrency(info.total)}</td></tr>`;
+        }).join('') || '<tr><td colspan="6">Nenhum lançamento.</td></tr>'}</tbody></table>
+        <div class="total">Saldo em Aberto: ${formatCurrency(sumRest)}</div>
       </body></html>`);
       w.document.close();
     };
@@ -1889,7 +2409,7 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          ['clients','team','projects','tasks','inspections','bills','proposals','personalTasks','personalNotes'].forEach(k => {
+          ['clients','team','projects','tasks','inspections','bills','proposals','contracts','personalTasks','personalNotes'].forEach(k => {
             if (Array.isArray(parsed[k])) state[k] = parsed[k];
           });
           saveLocal(); populateSelects(); renderAll(); showToast('Backup importado com sucesso!');
@@ -2210,6 +2730,7 @@
       renderDashboard();
       renderProjects();
       renderProposals();
+      renderContracts();
       renderTasks();
       renderClients();
       renderTeam();
