@@ -127,7 +127,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <div class="leading-tight">
             <div class="font-semibold text-white">Salvo Automaticamente</div>
-            <div class="text-[10px] text-slate-300">Backup de 29/12/2026</div>
+            <div class="text-[10px] text-slate-300">Backup de 30/12/2026</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -968,8 +968,8 @@
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl"></div>
 
   <script>
-    // ================= DADOS DO BACKUP (29/12/2026) =================
-    const STORAGE_KEY = 'sst_gestao_state_v20261229';
+    // ================= DADOS DO BACKUP (30/12/2026) =================
+    const STORAGE_KEY = 'sst_gestao_state_v20261230';
 
     const getBackupSeedData = () => ({
       clients: [
@@ -1386,7 +1386,7 @@
 
       document.getElementById('proposals-list').innerHTML = filtered.map(p => {
         const cName = p.clienteId ? getClientName(p.clienteId) : (p.leadNome || 'Lead não informado');
-        const canConvert = p.status === 'Aprovada' && !p.convertedProjectId;
+        const canConvert = p.status === 'Aprovada' && !p.convertedProjectId && !p.convertedContractId;
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
             <div class="space-y-2">
@@ -1402,6 +1402,7 @@
               </div>
               ${p.observacoes ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg p-2 line-clamp-2">${p.observacoes}</p>` : ''}
               ${p.convertedProjectId ? `<div class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Convertida em projeto</div>` : ''}
+              ${p.convertedContractId ? `<div class="text-[11px] font-semibold text-blue-700 flex items-center gap-1"><i data-lucide="repeat" class="w-3.5 h-3.5"></i> Convertida em contrato fixo</div>` : ''}
             </div>
             <div class="pt-3 border-t border-slate-100 space-y-2">
               <div class="flex items-center justify-between">
@@ -1413,7 +1414,12 @@
                   <button onclick="deleteProposal('${p.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>
               </div>
-              ${canConvert ? `<button onclick="convertProposalToProject('${p.id}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"><i data-lucide="folder-plus" class="w-4 h-4"></i> Converter em Projeto</button>` : ''}
+              ${canConvert ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <button onclick="convertProposalToProject('${p.id}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1 transition"><i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> Projeto</button>
+                  <button onclick="convertProposalToContract('${p.id}')" class="w-full py-2 rounded-xl bg-sst-dark hover:bg-sst-darker text-white text-xs font-semibold flex items-center justify-center gap-1 transition"><i data-lucide="repeat" class="w-3.5 h-3.5"></i> Contrato Fixo</button>
+                </div>
+              ` : ''}
             </div>
           </div>`;
       }).join('') || `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Nenhuma proposta cadastrada. Clique em "Nova Proposta" para começar.</div>`;
@@ -1548,6 +1554,27 @@
 
       p.convertedProjectId = projId;
       saveLocal(); renderAll(); switchTab('projects'); showToast(`Proposta ${p.codigo} convertida em Projeto e lançada no Financeiro!`);
+    };
+
+    window.convertProposalToContract = (id) => {
+      const p = (state.proposals || []).find(x => x.id === id);
+      if (!p) return;
+      if (!Array.isArray(state.contracts)) state.contracts = [];
+      const ctId = 'ct_' + Date.now();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      state.contracts.push({
+        id: ctId,
+        clienteId: p.clienteId || state.clients[0]?.id || '',
+        titulo: p.titulo,
+        valor: Number(p.valor) || 0,
+        diaVencimento: 10,
+        status: 'Ativo',
+        dataInicio: todayIso,
+        dataFim: '',
+        observacoes: `Originado da proposta ${p.codigo}. ${p.observacoes || ''}`.trim()
+      });
+      p.convertedContractId = ctId;
+      saveLocal(); renderAll(); switchTab('contracts'); showToast(`Proposta ${p.codigo} convertida em Contrato Fixo!`);
     };
 
     // ================= CONTRATOS FIXOS =================
