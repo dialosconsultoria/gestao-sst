@@ -813,16 +813,53 @@
   <div id="modal-note" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
       <div class="border-b border-slate-100 px-6 py-4 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Nova Anotação</h3>
+        <h3 id="modal-note-title" class="text-lg font-bold text-slate-900">Nova Anotação</h3>
         <button onclick="closeModal('modal-note')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="saveNote(event)" class="p-6 space-y-3">
+        <input type="hidden" id="note-id" />
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Título *</label><input id="note-titulo" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label><input id="note-cat" value="Ideias" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Texto *</label><textarea id="note-texto" required rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea></div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="closeModal('modal-note')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Cancelar</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-sst-dark text-white text-sm font-semibold">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAREFA PESSOAL ================= -->
+  <div id="modal-personal-task" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+      <div class="border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Editar Tarefa Pessoal</h3>
+        <button onclick="closeModal('modal-personal-task')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="savePersonalTaskEdit(event)" class="p-6 space-y-3">
+        <input type="hidden" id="edit-pt-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Título *</label>
+          <input id="edit-pt-titulo" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+            <select id="edit-pt-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Profissional">Profissional</option>
+              <option value="Pessoal">Pessoal</option>
+              <option value="Financeiro">Financeiro</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Prazo</label>
+            <input id="edit-pt-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-personal-task')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Salvar</button>
         </div>
       </form>
     </div>
@@ -2098,7 +2135,10 @@
                     <div class="text-[11px] text-slate-500">${p.categoria || 'Pessoal'}${p.prazo ? ` • ${formatDateBR(p.prazo)}` : ''}</div>
                   </div>
                 </label>
-                <button onclick="state.personalTasks = state.personalTasks.filter(x=>x.id!=='${p.id}'); saveLocal(); renderPersonal();" class="p-1 text-rose-500 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openPersonalTaskModal('${p.id}')" class="p-1 text-slate-500 hover:bg-slate-100 rounded" title="Editar"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button onclick="state.personalTasks = state.personalTasks.filter(x=>x.id!=='${p.id}'); saveLocal(); renderPersonal();" class="p-1 text-rose-500 hover:bg-rose-50 rounded" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
               </div>`).join('');
       }
       const pnList = document.getElementById('personal-notes-list');
@@ -2112,12 +2152,87 @@
                     <div class="text-sm font-bold text-slate-900">${n.titulo}</div>
                     <div class="text-[10px] text-slate-500">${n.categoria || 'Nota'}${n.updatedAt ? ` • ${n.updatedAt}` : ''}</div>
                   </div>
-                  <button onclick="state.personalNotes = state.personalNotes.filter(x=>x.id!=='${n.id}'); saveLocal(); renderPersonal();" class="p-1 text-rose-500 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="openNoteModal('${n.id}')" class="p-1 text-slate-500 hover:bg-slate-100 rounded" title="Editar"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="state.personalNotes = state.personalNotes.filter(x=>x.id!=='${n.id}'); saveLocal(); renderPersonal();" class="p-1 text-rose-500 hover:bg-rose-50 rounded" title="Excluir"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
                 </div>
                 <p class="text-xs text-slate-600 whitespace-pre-line">${n.texto}</p>
               </div>`).join('');
       }
       lucide.createIcons();
+    };
+
+    window.addPersonalTask = (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.personalTasks)) state.personalTasks = [];
+      const titulo = document.getElementById('pt-title').value.trim();
+      if (!titulo) return;
+      state.personalTasks.push({
+        id: 'pt_' + Date.now(),
+        titulo,
+        categoria: document.getElementById('pt-cat').value,
+        prazo: document.getElementById('pt-date').value,
+        done: false
+      });
+      document.getElementById('pt-title').value = '';
+      document.getElementById('pt-date').value = '';
+      saveLocal(); renderPersonal(); showToast('Tarefa pessoal adicionada!');
+    };
+
+    window.openPersonalTaskModal = (id) => {
+      const p = (state.personalTasks || []).find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-pt-id').value = p.id;
+      document.getElementById('edit-pt-titulo').value = p.titulo || '';
+      document.getElementById('edit-pt-cat').value = p.categoria || 'Profissional';
+      document.getElementById('edit-pt-date').value = p.prazo || '';
+      openModal('modal-personal-task');
+    };
+
+    window.savePersonalTaskEdit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-pt-id').value;
+      const titulo = document.getElementById('edit-pt-titulo').value.trim();
+      if (!id || !titulo) return;
+      state.personalTasks = (state.personalTasks || []).map(p => p.id === id ? {
+        ...p,
+        titulo,
+        categoria: document.getElementById('edit-pt-cat').value,
+        prazo: document.getElementById('edit-pt-date').value
+      } : p);
+      saveLocal(); closeModal('modal-personal-task'); renderPersonal(); showToast('Tarefa pessoal atualizada!');
+    };
+
+    window.togglePersonalTask = (id) => {
+      state.personalTasks = (state.personalTasks || []).map(p => p.id === id ? { ...p, done: !p.done } : p);
+      saveLocal(); renderPersonal();
+    };
+
+    window.openNoteModal = (id = null) => {
+      const n = id ? (state.personalNotes || []).find(x => x.id === id) : null;
+      document.getElementById('modal-note-title').textContent = n ? 'Editar Anotação' : 'Nova Anotação';
+      document.getElementById('note-id').value = n?.id || '';
+      document.getElementById('note-titulo').value = n?.titulo || '';
+      document.getElementById('note-cat').value = n?.categoria || 'Ideias';
+      document.getElementById('note-texto').value = n?.texto || '';
+      openModal('modal-note');
+    };
+
+    window.saveNote = (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.personalNotes)) state.personalNotes = [];
+      const id = document.getElementById('note-id').value;
+      const obj = {
+        id: id || 'pn_' + Date.now(),
+        titulo: document.getElementById('note-titulo').value.trim(),
+        categoria: document.getElementById('note-cat').value.trim() || 'Ideias',
+        texto: document.getElementById('note-texto').value.trim(),
+        updatedAt: new Date().toLocaleDateString('pt-BR')
+      };
+      if (id) state.personalNotes = state.personalNotes.map(x => x.id === id ? obj : x);
+      else state.personalNotes.push(obj);
+      saveLocal(); closeModal('modal-note'); renderPersonal(); showToast(id ? 'Anotação atualizada!' : 'Anotação salva!');
     };
 
     window.addPersonalTask = (e) => {
